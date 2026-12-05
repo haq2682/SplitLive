@@ -410,6 +410,11 @@ Visual source of truth: `.docs/SplitLive-Design.html` (screens, tokens, rules). 
   - Add (primary sm) + Dismiss (secondary sm) for the payer, only Dismiss for an author who is not the payer, `Waiting for Name` for others
 
   Resolved cards collapse to one sel-filled row: `Added by Name` with a check icon, or muted Dismissed / Expired at 60%. Assistant bubble = theirs style with every amount in mono and the footer `Numbers from this group's ledger`. "SplitLive is thinking" goes in the typing slot, with no animated dots. The Edit group `AI suggestions` row is a card with a 44×26 switch (on = ink track; the white knob springs across).
+- **Every screen has all its states.** Each list, card and form ships with its empty, loading, error and offline versions in the markup (rule 8), not only the happy path:
+  - **Empty:** a short title + one line from section 10 (e.g. `No groups yet`), plus the next-step button where the prototype has one. Never a blank screen.
+  - **Loading:** skeleton rows in `raised` shaped like the real content (no spinners on lists, no looping shimmer); small spinner only inside a pressed button, which stays disabled.
+  - **Field errors:** the message under the field in `neg` 13px, the input gets a 2px `neg` ring instead of cobalt; status lines turn `neg` when invalid, `pos` when valid.
+  - **Request errors:** a banner (toast) with a plain sentence; screen-level failures (403, 404, server down, no network on first load) show a centred card with a short title, one line and `Try again`. Never show raw errors, stack traces or server details.
 - **Toast/banner:** looks like a push notification: a card (radius 22) with the floating shadow, avatar or icon on the left. It springs down from the top, can be swiped up to dismiss (following the finger) and leaves the way it came.
 - **Icons:** `lucide-react-native` (approved), 18 in rows and buttons, 22 in tabs, stroke 1.5, coloured with their text role, never their own colour. Tabs: receipt, bar chart, arrows left-right, users, user-plus.
 - **Avatar sizes:** 24 (sm), 36 (default), 48 (lg, chat header), ~84 (xl, account). Stacks overlap by 6 with a 2px bg-coloured ring; overflow shows `+N`. Header stack max 5, group card max 4, chat header max 3.
