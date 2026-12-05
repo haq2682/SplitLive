@@ -2,7 +2,7 @@
 
 SplitLive is a **real-time group expense app** (mobile). Friends sign up, add each other, create groups (a trip, a flat, a team lunch), add expenses, and the app works out who owes whom with the fewest payments. One person adds an expense and every other member sees it live. Expenses can be typed in, itemised, or filled from a **photo of a receipt (OCR)**. There is live text chat for friend pairs and groups.
 
-Source of truth for product behaviour: `.docs/SplitLive-Project-Guide.pdf` (69 pages; section 10, pages 64–69, is the Phase 2 AI layer: chat-to-expense and @split, built only after the core app ships) and `.docs/SplitLive.html` (interactive browser prototype: behaviour and wording only; the look comes from `.docs/SplitLive-Design.html`, see section 9). In the HTML, only the **app inside the phone frame** matters. The right-hand "demo panel" / "Backend events" stream, simulated friends, and Reset demo are prototype-only and are **not** built. Re-read the relevant PDF section before building any screen.
+Source of truth for product behaviour: `.docs/SplitLive-Project-Guide.pdf` (69 pages; section 10, pages 64–69, is the Phase 2 AI layer: chat-to-expense and @split, built only after the core app ships) and `.docs/SplitLive.html` (interactive browser prototype: behaviour and wording only; the look comes from `.docs/SplitLive-Design.html`, see section 9). In the HTML, only the **app inside the phone frame** matters. The right-hand "demo panel" / "Backend events" stream, simulated friends, and Reset demo are prototype-only and are **not** built. Re-read the relevant PDF section before building any screen. **When sources disagree, this file wins**, then `.docs/SplitLive-Design.html` for the look, then the PDF, then the prototype. This file deliberately changes the PDF and prototype on offline sync (section 4), the AI's look (section 9) and some wording (e.g. the landing headline).
 
 ---
 
@@ -44,7 +44,7 @@ For Phase 2 hints at level 2, link the official docs for Pydantic, the LLM provi
 - Explain concepts, answer questions, review their code, point out bugs and risks. Relate new ideas to what they know: Node/Express, Socket.io, Mongoose, Next.js.
 - Do **not** write or paste the solution, and do not edit those files, unless they explicitly say **"show me the solution"** or **"write it for me"**. If they ask you to write a learning-mode item in other words, remind them once that it's on their own list and ask if they want you to write it anyway. If they confirm, write it, then explain it line by line.
 - Review like a senior engineer: correctness first (money sums, permissions, transactions, race conditions, idempotency), then Django conventions, then simplicity. Say what's wrong and why, and give a hint toward the fix rather than the fixed code.
-- You'll write a timeline of the project with code and feature sprints in .md file for context of what we are going to develop in what order. This will be in .gitignore. And it will also be implemented in Jira as well. You'll tell the user accordingly on what features to work on in appropriate order. You'll update the .md file accordingly to mark out which features have been implemented and which are remaining.
+- You'll write a timeline of the project with code and feature sprints in `.docs/sprint-timeline.md` for context of what we are going to develop in what order. This will be in .gitignore. And it will also be implemented in Jira as well. You'll tell the user accordingly on what features to work on in appropriate order. You'll update the .md file accordingly to mark out which features have been implemented and which are remaining.
 
 **Hints when the user is stuck (go one level at a time)**
 Start at level 1. Go to the next level only when they say they're still stuck or ask for more. Each hint must be specific to their code and the error they're seeing, never generic.
@@ -119,11 +119,11 @@ These rules are working if diffs have fewer unnecessary changes, fewer rewrites 
 | Layer | Choice |
 |---|---|
 | Mobile | React Native + **Expo** (TypeScript, Expo Router) |
-| UI library | **Gluestack UI** (theme tokens for light/dark), styled with **NativeWind** |
+| UI library | **Gluestack UI**, the NativeWind-based version (v2 or later), with theme tokens for light/dark |
 | Styling | **NativeWind** = TailwindCSS for React Native, used for all styling. Theme tokens are CSS variables in NativeWind's `global.css` (light + dark). What Tailwind classes can't express (animated values, platform shadows, blur, computed sizes) goes in `StyleSheet.create` or Reanimated animated styles. React Native has no browser CSS engine: plain `.css` works only through NativeWind's `global.css`, and **SCSS is not supported** |
 | Motion | **react-native-reanimated** (springs) + **react-native-gesture-handler** (both ship with the Expo template), following the apple-design skill (section 9) |
 | Icons and fonts | **lucide-react-native**; **Onest** and **JetBrains Mono** via `@expo-google-fonts/onest` and `@expo-google-fonts/jetbrains-mono` (all approved) |
-| Glass | **expo-blur** for the floating tab bar and chat composer (approval pending; without it, glass falls back to solid card) |
+| Glass | **expo-blur** (approved) for the floating tab bar and chat composer; with reduce transparency on, glass falls back to solid card |
 | Client state | **Zustand** (auth/session, theme, connection state, UI state) |
 | Server state | **TanStack Query** (fetching, cache, optimistic mutations, persisted cache for offline reads, paused mutations persisted for offline sync) |
 | Forms | react-hook-form + zod (same rules as server) |
@@ -134,10 +134,10 @@ These rules are working if diffs have fewer unnecessary changes, fewer rewrites 
 | Messaging | **RabbitMQ** topic exchange, idempotent consumers, dead-letter queue |
 | Background jobs | **Celery** with RabbitMQ as the broker; **Celery beat** schedules periodic jobs (daily FX refresh) |
 | Cache / pub-sub | **Redis** |
-| Testing | **Vitest** (TypeScript/mobile unit tests, incl. the split module; no Jest), **pytest** (backend), **Playwright** (end-to-end/API), and other relevant tools |
+| Testing | **Vitest** for TypeScript logic with no UI (split module, amount parsers, Zustand stores, sync-queue helpers); **pytest** (backend); **Playwright** for API tests and end-to-end tests on the **Expo web build** (see section 11); a manual device checklist for native-only parts. No component-render tests for now (Vitest can't render React Native; if ever needed: `jest-expo` + React Native Testing Library, after asking) |
 | Error monitoring | **Sentry** (`sentry-sdk` for Django/Celery, `@sentry/react-native` for the app) |
 | Agile (Scrum) | **Jira** |
-| Receipts | **OCR** worker (RabbitMQ consumer) — e.g. Tesseract; may fall back to a managed OCR service if time is short |
+| Receipts | **OCR** worker (RabbitMQ consumer) running **Tesseract** in our own container; no managed OCR service. Accuracy comes from preprocessing the photo before OCR (crop, greyscale, contrast/threshold, deskew, resize) and from parsing rules plus the sanity checks in section 7 |
 | Delivery | **Docker Compose** locally, **GitHub Actions** CI/CD, EAS Build / EAS Update for the app; **Terraform** + **Floci** local cloud in a later phase |
 
 > Decision: **Django Channels + plain WebSockets, not Socket.io.** The user knows Socket.io from Node.js and is new to Django and Channels, so when writing real-time code, relate it to Socket.io terms: `connect()` ≈ `io.on('connection')`, `receive()` + JSON `type` ≈ `socket.on(event)`, `group_add` ≈ `socket.join(room)`, `group_send` ≈ `io.to(room).emit()`, Redis channel layer ≈ Redis adapter. Reconnect is not automatic: we write a small hook ourselves.
@@ -288,7 +288,7 @@ Other seed groups: Lahore Weekend (PKR, owner you, members Omar, Ayesha), Flat 4
 - RabbitMQ consumers (sync code) broadcast with `async_to_sync(channel_layer.group_send)(room, {...})`.
 - Client: one `useSocket` hook owns the connection, updates the connection state in Zustand (`live` / `offline` / `connecting`), reconnects with backoff, and routes frames to TanStack Query cache updates.
 - Frames: `expense_added`, `balance_updated`, `payment_requested`, `payment_confirmed`, `payment_rejected`, `invitation_received`, `member_joined`, `invitation_declined`, `group_updated`, `group_deleted`, `friend_request`, `friend_accepted`, `friend_declined`, `chat_message`, `typing` (expires after a few seconds), `receipt_parsed` (to uploader only), `profile_updated`.
-- On a frame the app updates the TanStack Query cache, shows a banner, highlights the row and pulses the changed balance.
+- On a frame the app updates the TanStack Query cache, shows a banner, highlights the row and counts the changed balance to its new value.
 - Phones with no socket get an **Expo push** (deep-links into the screen).
 
 **Flow recap — adding an expense**: optimistic row with "Pending sync" → `POST` with Idempotency-Key → one transaction writes Expense + Splits + Items + ledger → on commit publish `expense.created` → consumers recompute balances / push / ledger → `expense_added` + `balance_updated` to `group.<slug>` → every phone updates. Offline, the same POST waits in the queue and is sent on reconnect with the same key. If the server rejects it, the row stays marked `Couldn't sync` with Edit / Discard.
@@ -324,11 +324,11 @@ Google: new Google users choose a username, then account is created. Passwords h
 
 **Profile pictures**: default = first letter of full_name (uppercase) on a colour from 10 muted friend colours (stored as `avatar_color`, avoid repeats until all used), all with a white letter: `#A95A33, #8E6A14, #A84866, #3E5CC5, #2D7398, #2A7A73, #576274, #7A5A43, #8A3F5C, #4F6B2F`. None is green, red or amber, so a person's colour never reads as a balance. Upload: square crop + resize (~256px) → `POST /api/me/avatar`. Shown everywhere a person appears.
 
-**Expenses tab**: your balance card (green owed / red owe, pulses on change), history newest first grouped by day (Today, Yesterday, "Mon 3 Oct"). Row captions: *you lent* (green, total − your share), *you owe* (red, your share), *only you* (grey, total), *not involved* (grey, dash), settlement rows *settled / you paid / you got* (not tappable), "N items" in second line, amber **Pending sync** tag. Empty state when no groups.
+**Expenses tab**: your balance card (green owed / red owe, counts to the new value on change), history newest first grouped by day (Today, Yesterday, "Mon 3 Oct"). Row captions: *you lent* (green, total − your share), *you owe* (red, your share), *only you* (grey, total), *not involved* (grey, dash), settlement rows *settled / you paid / you got* (not tappable), "N items" in second line, amber **Pending sync** tag. Empty state when no groups.
 
-**Expense detail**: amount, payer, time, split type, per-person shares, Items block + "Tax, tip and other" line, status (synced/pending), shares-add-up check, idempotency key, "Source: receipt scan", Added by. **Delete expense**: two taps ("Tap again to delete", resets after 3s); disabled with note unless you added it or own the group.
+**Expense detail**: amount, payer, time, split type, per-person shares, Items block + "Tax, tip and other" line, status (synced/pending), shares-add-up check, idempotency key, "Source: receipt scan", Added by. **Delete expense**: one tap (or swipe the row in the Expenses list), then an `Undo` banner for 5s (see "Destructive actions" in section 10); disabled with note unless you added it or own the group.
 
-**Add expense** (validates live; Add expense enabled only when valid and online)
+**Add expense** (validates live; Add expense enabled when valid, online or offline; offline it queues and syncs)
 - Scan a receipt card, Total (group currency), Description (≤60, required) + quick labels (Dinner, Taxi, Groceries, Tickets, Coffee), items (dashed "Add item" bar, unlimited, name ≤40 + price, remove x).
 - **Auto total**: total follows item sum ("Total follows your N items"). **Manual total**: typing takes over; if items < total → "Items add up to X. The other Y is not itemised (tax, tip)." + **Use items total** button. Clearing the box returns to auto.
 - Paid by chips (default You), split type tabs, split rows, status line.
@@ -341,9 +341,9 @@ Google: new Google users choose a username, then account is created. Passwords h
 
 **Groups tab**: pending invitation cards at top (inviter, group, opening balance, Accept / Decline). Group cards: Open tag on active group, currency tag, your position (You owe / You are owed / Settled up), member avatars, **Chat** button with unread badge, **Edit group** (owner) or **View details** (read-only, "Created by X. Only they can edit it."). Tapping a card opens the group on Expenses/Balances/Settle up.
 
-**Add / Edit group**: name (≤40), currency chips, friend search (friends only, "@" prefix, Enter works) + suggestions, members list with Creator tag, "To be invited" / "Waiting to accept" tags, cancel invitation x, remove member x (refused with message if balance ≠ 0 or < 2 left), per-person opening balance controls (Owes you / You owe + amount). On currency change show rate + converted total note before saving. Create group disabled until name + ≥1 invitee; Save disabled until changed. Delete group: two taps. No friends → invite box replaced by "Add friends" link to Friends tab. Errors: "@x is not your friend yet. Add them in Friends first." / "No friend matches that." / "No user with the username @x."
+**Add / Edit group**: name (≤40), currency chips, friend search (friends only, "@" prefix, Enter works) + suggestions, members list with Creator tag, "To be invited" / "Waiting to accept" tags, cancel invitation x, remove member x (refused with message if balance ≠ 0 or < 2 left), per-person opening balance controls (Owes you / You owe + amount). On currency change show rate + converted total note before saving. Create group disabled until name + ≥1 invitee; Save disabled until changed. Delete group: two taps (the only two-tap action). No friends → invite box replaced by "Add friends" link to Friends tab. Errors: "@x is not your friend yet. Add them in Friends first." / "No friend matches that." / "No user with the username @x."
 
-**Friends tab**: username box + Add friend, suggestions chips, incoming request cards (Accept/Decline), Sent requests (Waiting to accept + cancel x), friends list (avatar, name, @username, last message or "Say hello", bold when unread, green unread badge, Remove with two taps). Tapping a row opens chat. Errors: No user with the username @x / @x is already your friend / You already sent a request to @x / That is your own username.
+**Friends tab**: username box + Add friend, suggestions chips, incoming request cards (Accept/Decline), Sent requests (Waiting to accept + cancel x), friends list (avatar, name, @username, last message or "Say hello", bold when unread, cobalt unread badge, Remove with one tap or a swipe, then Undo). Tapping a row opens chat. Errors: No user with the username @x / @x is already your friend / You already sent a request to @x / That is your own username.
 
 **Chat** (friend & group, text only)
 - Inverted FlatList, KeyboardAvoidingView composer, max 500 chars, blank not sendable, Send ink when there's text, grey when empty, Enter sends. Offline, Send still works and the message waits to send.
@@ -445,7 +445,7 @@ Use this wording in the app unless we decide otherwise. Dates and times use `en-
 
 **Expense detail**: big amount; `Paid by X · Mon 3 Oct, 14:05 · Equal split|Exact amounts|By percent|By shares`; Items block + `Tax, tip and other`; Split list (percent shows `· 30%`, shares shows `· 2 shares`); key/value list: Status (`synced`/`pending sync`/`couldn't sync` + reason), `Shares add up to X of Y`, Source `receipt scan` (if scanned), Added by, Idempotency key. Delete note when not allowed: `Only Sara, who added it and owns the group, can delete this expense.` or `Only X, who added it, or Y, the group owner, can delete this expense.` Offline: delete still works; the expense hides at once and is deleted on reconnect, or comes back with a banner if the server refuses.
 
-**Two-tap destructive actions**: first tap changes label (`Tap again to delete`, `Tap again to delete the group and its N expenses`, `Tap again` for friend removal), resets after 3s. In RN we may use a confirm dialog or swipe instead.
+**Destructive actions**: deleting an expense and removing a friend take one tap (or a swipe on the row), then hide the item at once and show a banner with `Undo` for 5s: `Expense deleted` — `<desc> · <amount>` · `Removed from friends` — `<Name>. Groups you share are not affected.` The request is only sent when the 5s pass without Undo (Undo just cancels it on the phone, no server call). An expense delete waits in the persisted queue, so it survives an app restart and works offline; removing a friend still needs a connection (section 4). If the server refuses, the item comes back with a banner. **Deleting a group is the only two-tap action** (`Tap again to delete the group and its N expenses`, resets after 3s), because it removes everyone's history and cannot be undone. No confirm dialogs.
 
 **Add expense details**
 - Sheet subtitle: `<Group> · <CUR>. Any member can add expenses.` Total field shows the currency symbol; description label `What was it for`, placeholder `Dinner, taxi, groceries`.
@@ -492,8 +492,8 @@ Use this wording in the app unless we decide otherwise. Dates and times use `en-
 - Add box `Add a friend` (`@` prefix, placeholder `username`); up to 5 suggestion chips (not friends, no open request either way), filtered as you type.
 - Errors: `Type a username first.` · `That is your own username.` · `No user with the username @x. Check the spelling.` · `@x is already your friend.` · `You already sent a request to @x.` · `@x already sent you a request. Accept it below.`
 - Sections: `Friend requests` (card: name, @username, `wants to be your friend. Accepting lets you invite each other to groups.`, Accept/Decline) → `Sent requests` (`Waiting to accept` + cancel x) → `Your friends (N)`.
-- Friend row: avatar, full name, @username, preview (`You: …` for own last message, `Say hello` if none, bold when unread), green unread badge, `Remove`.
-- Banners: `Friend request sent` — `<Name> has to accept it.` · `You and Hamza are friends` — `You can invite them to a group.` · `Hamza is now your friend` · `Removed from friends` — `<Name>. Groups you share are not affected.`
+- Friend row: avatar, full name, @username, preview (`You: …` for own last message, `Say hello` if none, bold when unread), cobalt unread badge, `Remove`.
+- Banners: `Friend request sent` — `<Name> has to accept it.` · `You and Hamza are friends` — `You can invite them to a group.` · `Hamza is now your friend` · `Removed from friends` — `<Name>. Groups you share are not affected.` (with `Undo`, 5s)
 - Empty: `No friends yet` — `Search for a username above. Once they accept, you can invite them to a group.`
 
 **Chat details**
@@ -532,6 +532,14 @@ Use this wording in the app unless we decide otherwise. Dates and times use `en-
 - Friend request: self, duplicate, already friends, wrong user accepts → rejected/403.
 - Idempotency: same POST twice with one key → one row; consumer gets same message twice → no change.
 - Client: offline → online-only controls disabled and no request sent; queued actions are stored, survive an app restart, replay in order on reconnect with their original Idempotency-Key, and a server rejection shows `Couldn't sync` instead of vanishing. Server: replaying the same create twice → one row; a replayed write after removal from the group → 403. Vitest for the split module (results must match the Python tests to the cent); 2–3 end-to-end flows later.
+
+**How the app is tested end to end**
+- **Playwright on Expo web.** `npx expo start --web` serves the app through react-native-web on `localhost:8081`, and Playwright drives it like any web app. Run against the real Docker Compose backend with the seed data.
+- Use several browser contexts in one test for the real-time flows. Examples: Abdur adds an expense and Hamza's screen shows it live; Abdur goes offline (`context.setOffline(true)`), adds expenses and chats, then comes back and they sync once with no duplicates; a payment requested by one user is confirmed by the other.
+- Native modules missing on web get a small web fallback, chosen with a `.web.ts` file next to the native one. For example, the JWT store keeps tokens in memory on web instead of `expo-secure-store`. Keep fallbacks tiny and test-only in spirit; the phone is the real target.
+- **Native-only checks are manual, per sprint**, on a phone or emulator. The checklist: receipt camera and upload, push notifications and deep links, secure token storage across restarts, haptics, glass, gesture feel (sheets, swipe, rubber-banding), offline via airplane mode, and reduce motion / reduce transparency. Maestro can automate this later if needed.
+- Vitest covers logic only, and its split-module results must match the Python tests to the cent.
+
 
 ## 12. Build order (from the guide's one-week plan)
 
