@@ -1,0 +1,7 @@
+{
+  "enabledPlugins": {
+    "superpowers@anthropic-plugin-directory": false,
+    "ralph-loop@anthropic-plugin-directory": false,
+    "prisma@anthropic-plugin-directory": false
+  }
+}

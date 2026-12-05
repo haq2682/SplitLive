@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SplitLive · Design reference</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Tokens: light (daylight) and dark (night). Mirrors CLAUDE.md section 9. */
+:root, [data-theme="light"] {
+  --bg: #F4F4F2; --card: #FFFFFF; --raised: #EAEAE6; --sunken: #ECECE9;
+  --ink: #17171A; --ink-2: #52525A; --muted: #66666E;
+  --line: rgba(23, 23, 26, .08); --line-strong: rgba(23, 23, 26, .14);
+  --accent: #2F54EB; --accent-text: #2F54EB; --accent-soft: #E8EDFE; --on-accent: #FFFFFF;
+  --primary: #17171A; --on-primary: #FFFFFF;
+  --pos: #17703F; --pos-soft: #E3F1E8; --neg: #B93C27; --neg-soft: #F8E6E2;
+  --warn: #8A5A06; --warn-soft: #F7EDD6;
+  --glass: rgba(255, 255, 255, .72); --glass-edge: rgba(255, 255, 255, .6); --sel: rgba(23, 23, 26, .07);
+  --shadow-sm: 0 1px 2px rgba(23, 23, 26, .04), 0 4px 16px rgba(23, 23, 26, .05);
+  --shadow-float: 0 2px 6px rgba(23, 23, 26, .06), 0 12px 32px rgba(23, 23, 26, .12);
+}
+[data-theme="dark"] {
+  --bg: #0E0E10; --card: #1B1B1F; --raised: #28282D; --sunken: #08080A;
+  --ink: #F3F3F4; --ink-2: #ABABB3; --muted: #8F8F97;
+  --line: rgba(243, 243, 244, .07); --line-strong: rgba(243, 243, 244, .14);
+  --accent: #4A67F0; --accent-text: #8FA3FF; --accent-soft: #1C2342; --on-accent: #FFFFFF;
+  --primary: #F3F3F4; --on-primary: #0E0E10;
+  --pos: #56C48E; --pos-soft: #13261C; --neg: #F07A66; --neg-soft: #2D1915;
+  --warn: #E3A94F; --warn-soft: #2B2212;
+  --glass: rgba(30, 30, 34, .72); --glass-edge: rgba(255, 255, 255, .08); --sel: rgba(243, 243, 244, .1);
+  --shadow-sm: inset 0 1px 0 rgba(255, 255, 255, .04);
+  --shadow-float: 0 12px 32px rgba(0, 0, 0, .45);
+}
+* { box-sizing: border-box; margin: 0; }
+body {
+  font: 400 15px/22px Onest, system-ui, sans-serif; color: #17171A; background: #E7E7E4;
+  -webkit-font-smoothing: antialiased;
+}
+.mono, .num { font-family: "JetBrains Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+svg.i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+/* ---------- Document shell ---------- */
+.doc { max-width: 1360px; margin: 0 auto; padding: 64px 32px 96px; }
+.doc h1 { font-size: 40px; line-height: 1.1; font-weight: 500; letter-spacing: -.02em; }
+.doc h2 { font-size: 24px; line-height: 32px; font-weight: 500; margin: 80px 0 8px; }
+.doc .lede { font-size: 18px; line-height: 28px; color: #52525A; max-width: 44rem; margin-top: 12px; }
+.doc p.note { color: #52525A; max-width: 44rem; }
+.direction { display: grid; grid-template-columns: 140px 1fr; gap: 12px 24px; margin-top: 32px; max-width: 56rem; }
+.direction dt { color: #66666E; }
+.screens { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 48px 32px; margin-top: 32px; }
+.screen-label { font-size: 13px; color: #66666E; margin-top: 12px; text-align: center; }
+
+/* ---------- Phone ---------- */
+.phone {
+  width: 360px; height: 760px; margin: 0 auto; border-radius: 40px; padding: 8px;
+  background: #17171A; box-shadow: 0 24px 48px rgba(23, 23, 26, .16);
+}
+.app {
+  position: relative; height: 100%; border-radius: 32px; overflow: hidden;
+  background: var(--bg); color: var(--ink); display: flex; flex-direction: column;
+}
+.scroll { flex: 1; overflow: hidden; padding: 0 16px; }
+
+/* Header */
+.hdr { padding: 20px 20px 16px; background: var(--bg); }
+.hdr-top { display: flex; align-items: flex-start; gap: 8px; }
+.eyebrow { font-size: 13px; line-height: 16px; color: var(--muted); }
+.hdr-top > div:first-child { min-width: 0; }
+.title { white-space: nowrap; font-size: 24px; line-height: 30px; font-weight: 500; letter-spacing: -.01em; display: flex; align-items: baseline; gap: 8px; }
+.cur { font: 500 12px/16px "JetBrains Mono", monospace; color: var(--muted); }
+.hdr-actions { margin-left: auto; display: flex; align-items: center; gap: 4px; }
+.live { white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-2); padding: 0 8px; height: 32px; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--pos); }
+.dot.off { background: var(--neg); } .dot.wait { background: var(--warn); }
+.icon-btn { width: 36px; height: 36px; border-radius: 18px; display: grid; place-items: center; color: var(--ink-2); border: 0; background: transparent; }
+.hdr-sub { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 13px; color: var(--ink-2); }
+
+/* Avatars: one muted colour per friend */
+.av { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 500; font-size: 14px; flex: none; }
+.av.sm { width: 24px; height: 24px; font-size: 11px; } .av.lg { width: 48px; height: 48px; font-size: 18px; }
+.stack { display: flex; } .stack .av { box-shadow: 0 0 0 2px var(--bg); } .stack .av + .av { margin-left: -6px; }
+.c1 { background: #A95A33; } .c2 { background: #8E6A14; } .c3 { background: #A84866; } .c4 { background: #3E5CC5; }
+.c5 { background: #2D7398; } .c6 { background: #2A7A73; } .c7 { background: #576274; } .c8 { background: #7A5A43; }
+.c9 { background: #8A3F5C; } .c10 { background: #4F6B2F; }
+
+/* Tab bar */
+.tabs { position: absolute; left: 12px; right: 12px; bottom: 14px; display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px; border-radius: 30px; background: var(--glass); -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%); box-shadow: inset 0 0 0 1px var(--glass-edge), var(--shadow-float); z-index: 2; }
+.tab { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 10px; line-height: 12px; color: var(--muted); position: relative; padding: 6px 0; border-radius: 24px; }
+.tab svg.i { width: 22px; height: 22px; }
+.tab.on { color: var(--ink); font-weight: 500; background: var(--sel); }
+.badge { position: absolute; top: 2px; left: calc(50% + 6px); min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--accent); color: var(--on-accent); font: 500 11px/18px "JetBrains Mono", monospace; text-align: center; }
+
+/* Buttons */
+.btn { flex-shrink: 0; white-space: nowrap; height: 50px; border-radius: 25px; border: 0; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font: 500 15px/1 Onest, sans-serif; padding: 0 20px; width: 100%; }
+.btn.primary { background: var(--primary); color: var(--on-primary); }
+.btn.secondary { background: var(--sel); color: var(--ink); }
+.btn.sm { height: 36px; border-radius: 18px; font-size: 14px; padding: 0 12px; width: auto; }
+.btn[disabled] { opacity: .45; }
+.fab[disabled] { opacity: 1; background: var(--raised); color: var(--muted); }
+.fab { position: absolute; right: 16px; bottom: 96px; z-index: 2; width: auto; height: 48px; box-shadow: var(--shadow-float); }
+.link { color: var(--accent-text); font-weight: 500; }
+
+/* Cards, rows */
+.card { background: var(--card); border-radius: 22px; box-shadow: var(--shadow-sm); }
+.sec-label { font-size: 13px; line-height: 16px; color: var(--muted); margin: 24px 0 8px; }
+.row { display: flex; align-items: center; gap: 12px; min-height: 64px; position: relative; }
+.row + .row::before { content: ""; position: absolute; top: 0; left: 48px; right: 0; height: 1px; background: var(--line); }
+.row .main { flex: 1; min-width: 0; }
+.row .t { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row .s { font-size: 13px; line-height: 18px; color: var(--ink-2); }
+.row .amt { text-align: right; }
+.cap { font-size: 12px; line-height: 16px; }
+.amt .v { font: 500 15px/20px "JetBrains Mono", monospace; font-variant-numeric: tabular-nums; }
+.pos { color: var(--pos); } .neg { color: var(--neg); } .mut { color: var(--muted); }
+.tag-failed { white-space: nowrap; font-size: 12px; color: var(--neg); background: var(--neg-soft); border-radius: 8px; padding: 2px 8px; }
+.tag-pending { white-space: nowrap; font-size: 12px; color: var(--warn); background: var(--warn-soft); border-radius: 8px; padding: 2px 8px; }
+.sync-flash { background: var(--accent-soft); margin: 0 -8px; padding: 0 8px; border-radius: 16px; }
+
+/* Money summaries: one lifted card, no paper edge */
+.receipt { position: relative; background: var(--card); border-radius: 24px; box-shadow: var(--shadow-sm); }
+.perf { border-top: 1px solid var(--line); margin: 16px 0; }
+
+/* Signature: the split bar. One capsule, one segment per person, sized by their share, in their colour */
+.splitbar { display: flex; flex: none; gap: 3px; height: 10px; margin-top: 16px; }
+.splitbar i { display: block; height: 100%; border-radius: 5px; }
+.splitbar.lg { height: 12px; }
+.splitbar.lg i { border-radius: 6px; }
+
+/* Balance summary */
+.bal { padding: 20px; margin-top: 16px; }
+.bal .k { font-size: 14px; color: var(--ink-2); }
+.bal .big { font: 500 36px/44px "JetBrains Mono", monospace; letter-spacing: -.02em; margin-top: 4px; font-variant-numeric: tabular-nums; }
+.bal .s { font-size: 13px; line-height: 20px; color: var(--ink-2); margin-top: 8px; }
+
+/* Balances chart: the screen's moment */
+.bars .p { padding: 16px 0; border-bottom: 1px solid var(--line); }
+.bars .p:last-of-type { border-bottom: 0; }
+.bars .head { display: flex; align-items: center; gap: 12px; }
+.bars .head .n { flex: 1; font-weight: 500; }
+.track { position: relative; height: 10px; margin: 12px 0 8px; background: var(--raised); border-radius: 5px; }
+.track::before { content: ""; position: absolute; left: 50%; top: -4px; bottom: -4px; width: 1px; background: var(--line-strong); }
+.fill { position: absolute; top: 0; bottom: 0; border-radius: 5px; }
+.fill.pos { left: 50%; background: var(--pos); } .fill.neg { right: 50%; background: var(--neg); }
+.meta { font: 400 12px/16px "JetBrains Mono", monospace; color: var(--muted); display: flex; gap: 12px; flex-wrap: wrap; }
+
+/* Settle */
+.pay { padding: 16px; margin-bottom: 12px; }
+.pay.you { box-shadow: inset 0 0 0 2px var(--ink), var(--shadow-sm); }
+.pay .who { display: flex; align-items: center; gap: 8px; font-weight: 500; }
+.pay .who .arrow { color: var(--muted); }
+.pay .who .v { margin-left: auto; font: 500 18px/24px "JetBrains Mono", monospace; }
+.pay .s { font-size: 13px; color: var(--ink-2); margin: 8px 0 12px; }
+.pay.waiting { background: transparent; box-shadow: none; border: 1.5px dashed var(--line-strong); border-radius: 22px; }
+
+/* Groups */
+.grp { padding: 16px; margin-bottom: 12px; }
+.grp .top { display: flex; align-items: flex-start; gap: 8px; }
+.grp .name { font-size: 17px; line-height: 24px; font-weight: 500; }
+.grp .open { font-size: 12px; color: var(--accent-text); font-weight: 500; }
+.grp .pos-r { margin-left: auto; text-align: right; white-space: nowrap; }
+.grp .mid { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 13px; color: var(--ink-2); }
+.grp .foot { display: flex; align-items: center; gap: 8px; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+.grp .foot .sp { flex: 1; white-space: nowrap; font-size: 12px; }
+.grp .foot .btn.sm { padding: 0 10px; gap: 6px; }
+.grp.current { box-shadow: inset 0 0 0 2px var(--accent), var(--shadow-sm); }
+.count { font: 500 11px/18px "JetBrains Mono", monospace; background: var(--accent); color: var(--on-accent); border-radius: 9px; padding: 0 6px; }
+
+/* Sheet */
+.sheet-dim { position: absolute; inset: 0; background: rgba(0,0,0,.3); }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; top: 24px; background: var(--bg); border-radius: 32px 32px 0 0; padding: 8px 20px 20px; box-shadow: 0 -8px 32px rgba(0,0,0,.12); display: flex; flex-direction: column; }
+.grab { width: 36px; height: 5px; border-radius: 3px; background: var(--line-strong); margin: 0 auto 16px; }
+.sheet h3 { font-size: 20px; line-height: 28px; font-weight: 500; }
+.sheet .sub { font-size: 13px; color: var(--ink-2); }
+.field { margin-top: 12px; }
+.field label { display: block; font-size: 13px; color: var(--ink-2); margin-bottom: 6px; }
+.input { height: 50px; border-radius: 16px; background: var(--card); box-shadow: var(--shadow-sm); display: flex; align-items: center; padding: 0 12px; gap: 8px; }
+.input.total { height: 52px; font: 500 24px/1 "JetBrains Mono", monospace; }
+.input .sym { color: var(--muted); }
+.hint { font-size: 12px; line-height: 16px; color: var(--muted); margin-top: 6px; }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.chip { height: 34px; padding: 0 14px; border-radius: 17px; background: var(--sel); font-size: 13px; display: inline-flex; align-items: center; gap: 6px; color: var(--ink); }
+.chip.on { background: var(--ink); color: var(--bg); }
+.seg { display: grid; grid-template-columns: repeat(4, 1fr); background: var(--sel); border-radius: 20px; padding: 3px; }
+.seg span { height: 34px; display: grid; place-items: center; border-radius: 17px; font-size: 13px; color: var(--ink-2); }
+.seg span.on { background: var(--card); color: var(--ink); font-weight: 500; box-shadow: 0 1px 3px rgba(0,0,0,.08), 0 4px 12px rgba(0,0,0,.06); }
+.split-row { display: flex; align-items: center; gap: 10px; height: 40px; font-size: 14px; }
+.split-row .v { margin-left: auto; font-family: "JetBrains Mono", monospace; }
+.status { display: flex; align-items: center; gap: 6px; font-size: 13px; margin: 8px 0 12px; }
+
+/* Scan: the add-expense moment */
+.scan { display: flex; gap: 12px; padding: 12px; margin-top: 12px; }
+.thumb { height: 64px; }
+.thumb { width: 56px; height: 72px; border-radius: 10px; background: #FFFFFF; box-shadow: inset 0 0 0 1px var(--line-strong); padding: 6px 5px; display: flex; flex-direction: column; gap: 3px; flex: none; }
+.thumb i { display: block; height: 2px; background: #CFCFCB; border-radius: 1px; }
+.thumb i.s { width: 60%; } .thumb i.m { width: 80%; }
+.scan .t { font-weight: 500; font-size: 14px; }
+.scan .s { font-size: 12px; color: var(--ink-2); line-height: 16px; margin-top: 2px; }
+.prog { height: 6px; background: var(--raised); border-radius: 3px; margin-top: 10px; overflow: hidden; }
+.prog i { display: block; height: 100%; width: 100%; background: var(--ink); }
+.items .it { display: flex; justify-content: space-between; font-size: 13px; line-height: 28px; border-bottom: 1px solid var(--line); }
+.items .it span:last-child { font-family: "JetBrains Mono", monospace; }
+.items .it.new { background: var(--accent-soft); margin: 0 -8px; padding: 0 8px; border-radius: 10px; border-bottom-color: transparent; }
+
+/* Chat */
+.bubbles { display: flex; flex-direction: column; gap: 4px; padding: 16px 0; }
+.daysep { text-align: center; font-size: 12px; color: var(--muted); margin: 8px 0; }
+.b { max-width: 78%; padding: 9px 14px; font-size: 15px; line-height: 21px; border-radius: 20px; }
+.b.them { align-self: flex-start; background: var(--card); box-shadow: var(--shadow-sm); border-bottom-left-radius: 6px; }
+.b.me { align-self: flex-end; background: var(--primary); color: var(--on-primary); border-bottom-right-radius: 6px; }
+.b.mid-them { border-bottom-left-radius: 20px; border-top-left-radius: 6px; }
+.b-meta { font-size: 11px; color: var(--muted); margin: 2px 4px 8px; }
+.b-meta.r { text-align: right; }
+.composer { display: flex; gap: 8px; padding: 10px 12px 24px; background: var(--glass); -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%); box-shadow: inset 0 1px 0 var(--line); }
+.composer .input { flex: 1; height: 44px; border-radius: 22px; color: var(--muted); font-size: 15px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); }
+.send { width: 44px; height: 44px; border-radius: 50%; background: var(--primary); color: var(--on-primary); display: grid; place-items: center; }
+.exp-msg { align-self: flex-start; width: 78%; padding: 12px; }
+.exp-msg .k { font-size: 12px; color: var(--muted); }
+.exp-msg .r { display: flex; justify-content: space-between; margin-top: 4px; font-weight: 500; }
+
+/* Phase 2: AI layer. A suggestion is a draft, so it is dashed like any claim that is not a fact yet. */
+.mark.bot { width: 24px; height: 24px; border-radius: 7px; flex: none; }
+.mark.bot::after { left: 6px; right: 6px; top: 11px; }
+.mark.xs { width: 14px; height: 14px; border-radius: 4px; flex: none; }
+.mark.xs::after { left: 3px; right: 3px; top: 6px; height: 2px; }
+.sug { padding: 14px; border: 1.5px dashed var(--line-strong); border-radius: 22px; margin: 2px 0 8px; }
+.sug .from { display: flex; align-items: center; gap: 6px; font-size: 12px; line-height: 16px; color: var(--muted); }
+.sug .q { font-size: 14px; line-height: 20px; margin-top: 8px; }
+.sug .shares { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 8px; font: 400 12px/24px "JetBrains Mono", monospace; color: var(--ink-2); }
+.sug .shares > span { display: inline-flex; align-items: center; gap: 6px; }
+.sug .acts { display: flex; gap: 8px; margin-top: 12px; }
+.sug .wait { font-size: 12px; color: var(--muted); margin-top: 8px; }
+.sug.done { border: 0; background: var(--sel); border-radius: 16px; display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-2); padding: 10px 12px; }
+.sug.done .v { margin-left: auto; font-family: "JetBrains Mono", monospace; color: var(--ink); }
+.bot-row { display: flex; align-items: flex-end; gap: 8px; }
+.b.bot { max-width: 86%; background: var(--card); box-shadow: var(--shadow-sm); border-bottom-left-radius: 6px; }
+.b.bot p + p { margin-top: 8px; }
+.b.bot .mono, .sug .q .mono { font-size: .92em; }
+.b.bot .foot { font-size: 12px; line-height: 16px; color: var(--muted); margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line); }
+.switch { width: 44px; height: 26px; border-radius: 13px; background: var(--raised); box-shadow: inset 0 0 0 1px var(--line-strong); position: relative; flex: none; }
+.switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--card); box-shadow: var(--shadow-sm), inset 0 0 0 1px var(--line); }
+.switch.on { background: var(--primary); box-shadow: none; }
+.switch.on::after { left: 21px; background: var(--on-primary); box-shadow: none; }
+.ai-row { display: flex; gap: 12px; align-items: flex-start; padding: 16px; margin-top: 16px; }
+.ai-row .t { font-weight: 500; }
+.ai-row .s { font-size: 13px; line-height: 18px; color: var(--ink-2); margin-top: 4px; }
+
+/* Landing */
+.land { padding: 24px 24px 0; display: flex; flex-direction: column; height: 100%; }
+.wordmark { font-size: 18px; font-weight: 600; letter-spacing: -.01em; display: flex; align-items: center; gap: 8px; }
+.mark { width: 22px; height: 22px; border-radius: 6px; background: var(--ink); position: relative; }
+.mark::after { content: ""; position: absolute; left: 5px; right: 5px; top: 10px; height: 2px; background: var(--bg); }
+.land h1 { font-size: 34px; line-height: 38px; font-weight: 500; letter-spacing: -.025em; margin-top: 40px; }
+.land .p { font-size: 15px; line-height: 22px; color: var(--ink-2); margin-top: 12px; }
+.land .hero-receipt { margin: 28px 0 0; padding: 18px 18px 16px; }
+.hero-receipt .merch { display: flex; justify-content: space-between; font-size: 13px; color: var(--ink-2); }
+.hero-receipt .line { display: flex; justify-content: space-between; font-size: 13px; line-height: 22px; }
+.hero-receipt .line span:last-child, .hero-receipt .tot span:last-child { font-family: "JetBrains Mono", monospace; }
+.hero-receipt .tot { display: flex; justify-content: space-between; font-weight: 500; margin-top: 4px; }
+.hero-receipt .people { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: 12px; text-align: center; }
+.hero-receipt .people .v { font: 500 12px/16px "JetBrains Mono", monospace; margin-top: 4px; }
+.hero-receipt .people .av { margin: 0 auto; }
+.land .actions { margin-top: auto; padding-bottom: 32px; display: grid; gap: 8px; }
+
+/* Doc: tokens and specimens */
+.tok { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-top: 24px; }
+.tok table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.tok td { padding: 8px 8px; border-bottom: 1px solid rgba(23,23,26,.08); vertical-align: middle; }
+.tok td.sw { width: 40px; } .tok .swatch { width: 28px; height: 28px; border-radius: 8px; box-shadow: inset 0 0 0 1px rgba(23,23,26,.12); }
+.tok td.hex { font-family: "JetBrains Mono", monospace; font-size: 13px; color: #52525A; }
+.tok h3 { font-size: 16px; font-weight: 500; margin-bottom: 8px; }
+.friends { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
+.friends div { text-align: center; font: 400 12px/16px "JetBrains Mono", monospace; color: #52525A; }
+.friends .av { margin: 0 auto 6px; width: 44px; height: 44px; }
+.rules { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; margin-top: 24px; }
+.rules .r { background: #FFFFFF; border-radius: 20px; padding: 20px; box-shadow: inset 0 0 0 1px rgba(23,23,26,.08); }
+.rules .r h4 { font-size: 15px; font-weight: 500; margin-bottom: 8px; }
+.rules .r p, .rules .r li { font-size: 14px; line-height: 21px; color: #52525A; }
+.rules .r ul { padding-left: 18px; }
+.changes { margin-top: 24px; border-collapse: collapse; width: 100%; max-width: 64rem; font-size: 14px; }
+.changes th, .changes td { text-align: left; padding: 10px 12px; border-bottom: 1px solid rgba(23,23,26,.08); vertical-align: top; }
+.changes th { font-weight: 500; color: #66666E; }
+.credit { margin-top: 64px; font-size: 12px; color: #66666E; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/></symbol>
+  <symbol id="i-bars" viewBox="0 0 24 24"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></symbol>
+  <symbol id="i-swap" viewBox="0 0 24 24"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+  <symbol id="i-user-plus" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6"/><path d="M22 11h-6"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+</svg>
+
+<main class="doc">
+  <h1>SplitLive design reference</h1>
+  <p class="lede">A running tab between friends that feels alive: soft lifted surfaces, glass chrome that floats over content, and motion that follows your finger. This file replaces the visual parts of the old prototype. Behaviour and wording still come from <span class="mono">SplitLive.html</span> and CLAUDE.md section 10.</p>
+
+  <dl class="direction">
+    <dt>Product</dt><dd>Friends log shared costs on trips, in flats and at dinners, and see who owes whom the moment anything changes.</dd>
+    <dt>Character</dt><dd>Calm, quick, friendly. Talks like a friend who is good with money, and moves like something you can hold.</dd>
+    <dt>World</dt><dd>The phone in your hand at the table: daylight and night, glass and soft light. Clean neutrals, ink for actions, one cobalt for what needs you, and every friend in their own colour.</dd>
+    <dt>Moments</dt><dd>The split bar on every expense and the balances chart, both growing into place with a spring. Everything around them stays quiet.</dd>
+    <dt>Signature</dt><dd>The split bar: one capsule cut into each person's share, in their colour. It appears on the landing, the add-expense form, expense detail and AI suggestions, and its segments slide as the split changes.</dd>
+  </dl>
+
+  <h2>Screens</h2>
+  <p class="note">Built from the Lisbon Trip seed data. Light theme first, then dark. Each screen keeps the sections and order from the prototype.</p>
+
+  <div class="screens">
+
+    <!-- 1. Landing -->
+    <div>
+      <div class="phone"><div class="app" data-theme="light">
+        <div class="land">
+          <div style="display:flex;align-items:center">
+            <div class="wordmark"><span class="mark" aria-hidden="true"></span>SplitLive</div>
+            <button class="icon-btn" style="margin-left:auto" aria-label="Switch to dark mode"><svg class="i"><use href="#i-moon"/></svg></button>
+          </div>
+          <h1>Keep a running tab with your friends</h1>
+          <p class="p">Trips, flats and team lunches. Everyone sees each expense the moment it is added, and nobody has to chase anybody.</p>
+          <div class="receipt both hero-receipt">
+            <div class="merch"><span>Time Out Market</span><span class="mono">Mon 3 Oct</span></div>
+            <div style="height:8px"></div>
+            <div class="line"><span>Bacalhau à Brás</span><span>18.50</span></div>
+            <div class="line"><span>Polvo grelhado</span><span>24.00</span></div>
+            <div class="line"><span>Vinho verde ×2</span><span>19.80</span></div>
+            <div class="line mut"><span>3 more items</span><span>46.50</span></div>
+            <div class="tot"><span>Dinner</span><span>€114.60</span></div>
+            <div class="splitbar" aria-hidden="true"><i class="c1" style="flex:3200"></i><i class="c4" style="flex:2860"></i><i class="c3" style="flex:2400"></i><i class="c6" style="flex:3000"></i></div>
+            <div class="people">
+              <div><span class="av sm c1">A</span><div class="v">32.00</div></div>
+              <div><span class="av sm c4">H</span><div class="v">28.60</div></div>
+              <div><span class="av sm c3">S</span><div class="v">24.00</div></div>
+              <div><span class="av sm c6">B</span><div class="v">30.00</div></div>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="btn primary">Sign up</button>
+            <button class="btn secondary">Log in</button>
+          </div>
+        </div>
+      </div></div>
+      <div class="screen-label">Landing · light</div>
+    </div>
+
+    <!-- 2. Expenses -->
+    <div>
+      <div class="phone"><div class="app" data-theme="light">
+        <header class="hdr">
+          <div class="hdr-top">
+            <div><div class="eyebrow">Group</div><div class="title">Lisbon Trip <span class="cur">EUR</span></div></div>
+            <div class="hdr-actions">
+              <span class="live"><span class="dot"></span>Live</span>
+              <button class="icon-btn" aria-label="Switch to dark mode"><svg class="i"><use href="#i-moon"/></svg></button>
+              <span class="av sm c1" style="width:32px;height:32px;font-size:13px">A</span>
+            </div>
+          </div>
+          <div class="hdr-sub"><span class="stack"><span class="av sm c1">A</span><span class="av sm c4">H</span><span class="av sm c3">S</span><span class="av sm c6">B</span></span>4 members · €825.95 spent</div>
+        </header>
+        <div class="scroll">
+          <div class="receipt bal">
+            <div class="k">You owe</div>
+            <div class="big neg">€166.60</div>
+            <div class="s">You paid <span class="mono">€60.80</span> and your share is <span class="mono">€227.40</span>. The group spent <span class="mono">€825.95</span>.</div>
+          </div>
+          <div class="sec-label" style="margin-top:28px">Today</div>
+          <div class="row sync-flash">
+            <span class="av c4">H</span>
+            <div class="main"><div class="t">Coffee</div><div class="s">Hamza paid €11.80 · 18:16</div></div>
+            <div class="amt"><div class="cap neg">You owe</div><div class="v neg">€2.95</div></div>
+          </div>
+          <div class="row">
+            <span class="av c3">S</span>
+            <div class="main"><div class="t">Surf lesson</div><div class="s">Sara paid €120.00 · 14:16</div></div>
+            <div class="amt"><div class="cap neg">You owe</div><div class="v neg">€36.00</div></div>
+          </div>
+          <div class="sec-label">Yesterday</div>
+          <div class="row">
+            <span class="av c1">A</span>
+            <div class="main"><div class="t">Tram day passes</div><div class="s">You paid €24.80 · 18:16</div></div>
+            <div class="amt"><div class="cap pos">You lent</div><div class="v pos">€18.60</div></div>
+          </div>
+          <div class="row">
+            <span class="av" style="background:var(--raised);color:var(--ink-2)"><svg class="i"><use href="#i-swap"/></svg></span>
+            <div class="main"><div class="t">Bilal paid Hamza</div><div class="s">Settlement · 17:16</div></div>
+            <div class="amt"><div class="cap mut">Settled</div><div class="v">€40.00</div></div>
+          </div>
+          <div class="row">
+            <span class="av c6">B</span>
+            <div class="main"><div class="t">Groceries</div><div class="s">Bilal paid €42.75 · 7 items</div></div>
+            <div class="amt"><div class="cap neg">You owe</div><div class="v neg">€14.25</div></div>
+          </div>
+        </div>
+        <button class="btn primary fab"><svg class="i"><use href="#i-plus"/></svg>Add expense</button>
+        <nav class="tabs">
+          <span class="tab on"><svg class="i"><use href="#i-receipt"/></svg>Expenses</span>
+          <span class="tab"><svg class="i"><use href="#i-bars"/></svg>Balances</span>
+          <span class="tab"><svg class="i"><use href="#i-swap"/></svg>Settle up<span class="badge">3</span></span>
+          <span class="tab"><svg class="i"><use href="#i-users"/></svg>Groups</span>
+          <span class="tab"><svg class="i"><use href="#i-user-plus"/></svg>Friends</span>
+        </nav>
+      </div></div>
+      <div class="screen-label">Expenses · light · new row flashing after a live update</div>
+    </div>
+
+    <!-- 3. Balances -->
+    <div>
+      <div class="phone"><div class="app" data-theme="light">
+        <header class="hdr">
+          <div class="hdr-top">
+            <div><div class="eyebrow">Group</div><div class="title">Lisbon Trip <span class="cur">EUR</span></div></div>
+            <div class="hdr-actions"><span class="live"><span class="dot"></span>Live</span><button class="icon-btn" aria-label="Switch to dark mode"><svg class="i"><use href="#i-moon"/></svg></button><span class="av sm c1" style="width:32px;height:32px;font-size:13px">A</span></div>
+          </div>
+          <div class="hdr-sub"><span class="stack"><span class="av sm c1">A</span><span class="av sm c4">H</span><span class="av sm c3">S</span><span class="av sm c6">B</span></span>4 members · €825.95 spent</div>
+        </header>
+        <div class="scroll">
+          <h3 style="font-size:20px;line-height:28px;font-weight:500;margin-top:20px">Balances</h3>
+          <p style="font-size:13px;line-height:20px;color:var(--ink-2)">Net position after recorded payments. Bars share one scale.</p>
+          <div class="bars" style="margin-top:8px">
+            <div class="p">
+              <div class="head"><span class="av sm c4">H</span><span class="n">Hamza</span><span class="num pos">+€170.05</span></div>
+              <div class="track"><span class="fill pos" style="width:50%"></span></div>
+              <div class="meta"><span>Paid €391.80</span><span>Share €181.75</span><span>Got €40.00</span></div>
+            </div>
+            <div class="p">
+              <div class="head"><span class="av sm c3">S</span><span class="n">Sara</span><span class="num pos">+€43.20</span></div>
+              <div class="track"><span class="fill pos" style="width:12.7%"></span></div>
+              <div class="meta"><span>Paid €234.60</span><span>Share €191.40</span></div>
+            </div>
+            <div class="p">
+              <div class="head"><span class="av sm c6">B</span><span class="n">Bilal</span><span class="num neg">−€46.65</span></div>
+              <div class="track"><span class="fill neg" style="width:13.7%"></span></div>
+              <div class="meta"><span>Paid €138.75</span><span>Share €225.40</span><span>Paid back €40.00</span></div>
+            </div>
+            <div class="p">
+              <div class="head"><span class="av sm c1">A</span><span class="n">You</span><span class="num neg">−€166.60</span></div>
+              <div class="track"><span class="fill neg" style="width:49%"></span></div>
+              <div class="meta"><span>Paid €60.80</span><span>Share €227.40</span></div>
+            </div>
+            <div class="status mut" style="margin-top:8px"><svg class="i" style="width:16px;height:16px"><use href="#i-check"/></svg><span>Check: balances sum to <span class="mono">€0.00</span></span></div>
+          </div>
+        </div>
+        <nav class="tabs">
+          <span class="tab"><svg class="i"><use href="#i-receipt"/></svg>Expenses</span>
+          <span class="tab on"><svg class="i"><use href="#i-bars"/></svg>Balances</span>
+          <span class="tab"><svg class="i"><use href="#i-swap"/></svg>Settle up<span class="badge">3</span></span>
+          <span class="tab"><svg class="i"><use href="#i-users"/></svg>Groups</span>
+          <span class="tab"><svg class="i"><use href="#i-user-plus"/></svg>Friends</span>
+        </nav>
+      </div></div>
+      <div class="screen-label">Balances · light</div>
+    </div>
+
+    <!-- 4. Settle up -->
+    <div>
+      <div class="phone"><div class="app" data-theme="light">
+        <header class="hdr">
+          <div class="hdr-top">
+            <div><div class="eyebrow">Group</div><div class="title">Lisbon Trip <span class="cur">EUR</span></div></div>
+            <div class="hdr-actions"><span class="live"><span class="dot"></span>Live</span><button class="icon-btn" aria-label="Switch to dark mode"><svg class="i"><use href="#i-moon"/></svg></button><span class="av sm c1" style="width:32px;height:32px;font-size:13px">A</span></div>
+          </div>
+        </header>
+        <div class="scroll">
+          <h3 style="font-size:20px;line-height:28px;font-weight:500;margin-top:20px">Settle up</h3>
+          <p style="font-size:13px;line-height:20px;color:var(--ink-2)">6 pairwise debts reduce to 3 payments. A payment only counts once the person receiving it confirms.</p>
+          <div class="sec-label">Suggested payments</div>
+          <div class="card pay you">
+            <div class="who"><span class="av sm c1">A</span>You<svg class="i arrow" style="width:16px;height:16px"><use href="#i-arrow"/></svg><span class="av sm c4">H</span>Hamza<span class="v">€166.60</span></div>
+            <div class="s">You pay Hamza</div>
+            <button class="btn primary" style="height:44px">I paid Hamza</button>
+          </div>
+          <div class="card pay">
+            <div class="who"><span class="av sm c6">B</span>Bilal<svg class="i arrow" style="width:16px;height:16px"><use href="#i-arrow"/></svg><span class="av sm c3">S</span>Sara<span class="v">€43.20</span></div>
+            <div class="s" style="margin-bottom:0">Only Bilal and Sara can settle this one</div>
+          </div>
+          <div class="card pay">
+            <div class="who"><span class="av sm c6">B</span>Bilal<svg class="i arrow" style="width:16px;height:16px"><use href="#i-arrow"/></svg><span class="av sm c4">H</span>Hamza<span class="v">€3.45</span></div>
+            <div class="s" style="margin-bottom:0">Only Bilal and Hamza can settle this one</div>
+          </div>
+          <div style="margin-top:8px;font-size:14px"><span class="link">Show the maths</span></div>
+        </div>
+        <nav class="tabs">
+          <span class="tab"><svg class="i"><use href="#i-receipt"/></svg>Expenses</span>
+          <span class="tab"><svg class="i"><use href="#i-bars"/></svg>Balances</span>
+          <span class="tab on"><svg class="i"><use href="#i-swap"/></svg>Settle up<span class="badge">3</span></span>
+          <span class="tab"><svg class="i"><use href="#i-users"/></svg>Groups</span>
+          <span class="tab"><svg class="i"><use href="#i-user-plus"/></svg>Friends</span>
+        </nav>
+      </div></div>
+      <div class="screen-label">Settle up · light · your payment outlined in ink</div>
+    </div>
+
+    <!-- 5. Groups -->
+    <div>
+      <div class="phone"><div class="app" data-theme="light">
+        <header class="hdr">
+          <div class="hdr-top">
+            <div><div class="eyebrow">Your groups</div><div class="title">Groups</div></div>
+            <div class="hdr-actions"><span class="live"><span class="dot"></span>Live</span><button class="icon-btn" aria-label="Switch to dark mode"><svg class="i"><use href="#i-moon"/></svg></button><span class="av sm c1" style="width:32px;height:32px;font-size:13px">A</span></div>
+          </div>
+          <div class="hdr-sub">@abdur · 3 groups</div>
+        </header>
+        <div class="scroll">
+          <div class="sec-label">Invitations</div>
+          <div class="card grp">
+            <div class="top"><span class="av sm c2">O</span><div style="flex:1"><div style="font-weight:500">Omar invited you <span class="cur">AED</span></div><div style="font-size:13px;color:var(--ink-2)">Weekend Camp. You only join if you accept</div></div></div>
+            <div style="display:flex;gap:8px;margin-top:12px"><button class="btn primary sm" style="flex:1">Accept</button><button class="btn secondary sm" style="flex:1">Decline</button></div>
+          </div>
+          <div class="sec-label">Your groups</div>
+          <div class="card grp current">
+            <div class="top"><div><div class="name">Lisbon Trip <span class="cur">EUR</span></div><div class="open">Open</div></div>
+              <div class="pos-r"><div class="cap neg">You owe</div><div class="num neg" style="font-weight:500">€166.60</div></div></div>
+            <div class="mid"><span class="stack"><span class="av sm c1">A</span><span class="av sm c4">H</span><span class="av sm c3">S</span><span class="av sm c6">B</span></span>4 members</div>
+            <div class="foot"><span class="sp">Created by you</span><button class="btn secondary sm"><svg class="i" style="width:16px;height:16px"><use href="#i-chat"/></svg>Chat <span class="count">2</span></button><button class="btn secondary sm">Edit group</button></div>
+          </div>
+          <div class="card grp">
+            <div class="top"><div><div class="name">Lahore Weekend <span class="cur">PKR</span></div></div>
+              <div class="pos-r"><div class="cap pos">You are owed</div><div class="num pos" style="font-weight:500">PKR 3,266.66</div></div></div>
+            <div class="mid"><span class="stack"><span class="av sm c1">A</span><span class="av sm c2">O</span><span class="av sm c9">A</span></span>3 members</div>
+          </div>
+        </div>
+        <button class="btn primary fab"><svg class="i"><use href="#i-plus"/></svg>Add group</button>
+        <nav class="tabs">
+          <span class="tab"><svg class="i"><use href="#i-receipt"/></svg>Expenses</span>
+          <span class="tab"><svg class="i"><use href="#i-bars"/></svg>Balances</span>
+          <span class="tab"><svg class="i"><use href="#i-swap"/></svg>Settle up<span class="badge">3</span></span>
+          <span class="tab on"><svg class="i"><use href="#i-users"/></svg>Groups<span class="badge">1</span></span>
+          <span class="tab"><svg class="i"><use href="#i-user-plus"/></svg>Friends</span>
+        </nav>
+      </div></div>
+      <div class="screen-label">Groups · light · open group outlined in cobalt</div>
+    </div>
+
+    <!-- 6. Add expense with scan -->
+    <div>
+      <div class="phone"><div class="app" data-theme="light">
+        <div class="sheet-dim"></div>
+        <div class="sheet" style="top:16px;padding-bottom:16px">
+          <div class="grab"></div>
+          <div style="display:flex;align-items:flex-start"><div><h3>Add expense</h3><div class="sub">Lisbon Trip · EUR. Any member can add expenses</div></div><button class="icon-btn" style="margin-left:auto" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
+          <div class="card scan">
+            <div class="thumb" aria-hidden="true"><i class="s"></i><i></i><i class="m"></i><i></i><i class="m"></i><i class="s"></i><i></i><i class="m"></i></div>
+            <div style="flex:1">
+              <div class="t">Read 6 items from Time Out Market</div>
+              <div class="s">Check the items below</div>
+              <div class="prog"><i></i></div>
+            </div>
+          </div>
+          <div class="field">
+            <label>Total</label>
+            <div class="input total"><span class="sym">€</span>114.60</div>
+            <div class="hint">The other €5.80 is not itemised · <span class="link">Use items total</span></div>
+          </div>
+          <div class="field">
+            <label>What was it for</label>
+            <div class="input">Dinner at Time Out Market</div>
+          </div>
+          <div class="field" style="margin-top:12px">
+            <label>Split</label>
+            <div class="seg"><span>Equal</span><span class="on">Exact</span><span>Percent</span><span>Shares</span></div>
+          </div>
+          <div class="splitbar" style="margin-top:10px" aria-hidden="true"><i class="c1" style="flex:3200"></i><i class="c4" style="flex:2860"></i><i class="c3" style="flex:2400"></i><i class="c6" style="flex:3000"></i></div>
+          <div style="margin-top:4px">
+            <div class="split-row"><span class="av sm c1">A</span>You<span class="v">32.00</span></div>
+            <div class="split-row"><span class="av sm c4">H</span>Hamza<span class="v">28.60</span></div>
+            <div class="split-row mut" style="font-size:13px;height:28px">+ Sara and Bilal</div>
+          </div>
+          <div class="status pos" style="margin:4px 0 10px"><svg class="i" style="width:16px;height:16px"><use href="#i-check"/></svg>Splits add up to <span class="mono">€114.60</span></div>
+          <button class="btn primary" style="margin-top:auto">Add expense</button>
+        </div>
+      </div></div>
+      <div class="screen-label">Add expense · light · after a receipt scan</div>
+    </div>
+
+    <!-- 7. Expense detail -->
+    <div>
+      <div class="phone"><div class="app" data-theme="light">
+        <div class="sheet-dim"></div>
+        <div class="sheet" style="top:96px">
+          <div class="grab"></div>
+          <div class="receipt both" style="padding:20px;margin-top:8px">
+            <div style="font-size:14px;color:var(--ink-2)">Dinner at Time Out Market</div>
+            <div class="mono" style="font-size:32px;line-height:40px;font-weight:500;margin-top:4px">€114.60</div>
+            <div style="font-size:13px;color:var(--ink-2);margin-top:4px">Paid by Sara · Mon 3 Oct, 21:40 · Exact amounts</div>
+            <div class="splitbar lg" aria-hidden="true"><i class="c1" style="flex:3200"></i><i class="c4" style="flex:2860"></i><i class="c3" style="flex:2400"></i><i class="c6" style="flex:3000"></i></div>
+            <div class="perf"></div>
+            <div class="items">
+              <div class="it"><span>Bacalhau à Brás</span><span>18.50</span></div>
+              <div class="it"><span>Polvo grelhado</span><span>24.00</span></div>
+              <div class="it"><span>Vinho verde ×2</span><span>19.80</span></div>
+              <div class="it"><span>Pastéis de nata ×4</span><span>6.00</span></div>
+              <div class="it"><span>Tuna steak</span><span>22.50</span></div>
+              <div class="it"><span>Water ×2</span><span>18.00</span></div>
+              <div class="it mut" style="border-bottom:0"><span>Tax, tip and other</span><span>5.80</span></div>
+            </div>
+          </div>
+          <div class="sec-label" style="margin-top:28px">Split</div>
+          <div class="split-row"><span class="av sm c1">A</span>You<span class="v">32.00</span></div>
+          <div class="split-row"><span class="av sm c4">H</span>Hamza<span class="v">28.60</span></div>
+          <div class="split-row"><span class="av sm c3">S</span>Sara<span class="v">24.00</span></div>
+          <div class="split-row"><span class="av sm c6">B</span>Bilal<span class="v">30.00</span></div>
+          <div class="hint" style="margin-top:12px">Only Sara, who added it and owns the group, can delete this expense</div>
+        </div>
+      </div></div>
+      <div class="screen-label">Expense detail · light</div>
+    </div>
+
+    <!-- 8. Expenses dark -->
+    <div>
+      <div class="phone"><div class="app" data-theme="dark">
+        <header class="hdr">
+          <div class="hdr-top">
+            <div><div class="eyebrow">Group</div><div class="title">Lisbon Trip <span class="cur">EUR</span></div></div>
+            <div class="hdr-actions"><span class="live"><span class="dot off"></span>Offline · 1 to sync</span><span class="av sm c1" style="width:32px;height:32px;font-size:13px">A</span></div>
+          </div>
+          <div class="hdr-sub"><span class="stack"><span class="av sm c1">A</span><span class="av sm c4">H</span><span class="av sm c3">S</span><span class="av sm c6">B</span></span>4 members · €846.11 spent</div>
+        </header>
+        <div class="scroll">
+          <div class="receipt bal">
+            <div class="k">You owe</div>
+            <div class="big neg">€151.48</div>
+            <div class="s">You paid <span class="mono">€80.96</span> and your share is <span class="mono">€232.44</span>. The group spent <span class="mono">€846.11</span>. Includes 1 change not synced yet.</div>
+          </div>
+          <div class="sec-label" style="margin-top:28px">Today</div>
+          <div class="row">
+            <span class="av c1">A</span>
+            <div class="main"><div class="t">Uber to Belém</div><div class="s">You paid €20.16 · 19:16 <span class="tag-pending">Pending sync</span></div></div>
+            <div class="amt"><div class="cap pos">You lent</div><div class="v pos">€15.12</div></div>
+          </div>
+          <div class="row">
+            <span class="av c4">H</span>
+            <div class="main"><div class="t">Coffee</div><div class="s">Hamza paid €11.80 · 18:16</div></div>
+            <div class="amt"><div class="cap neg">You owe</div><div class="v neg">€2.95</div></div>
+          </div>
+          <div class="row">
+            <span class="av c3">S</span>
+            <div class="main"><div class="t">Surf lesson</div><div class="s">Sara paid €120.00 · 14:16</div></div>
+            <div class="amt"><div class="cap neg">You owe</div><div class="v neg">€36.00</div></div>
+          </div>
+          <div class="sec-label">Yesterday</div>
+          <div class="row">
+            <span class="av c1">A</span>
+            <div class="main"><div class="t">Tram day passes</div><div class="s">You paid €24.80 · 18:16</div></div>
+            <div class="amt"><div class="cap pos">You lent</div><div class="v pos">€18.60</div></div>
+          </div>
+        </div>
+        <button class="btn primary fab"><svg class="i"><use href="#i-plus"/></svg>Add expense</button>
+        <nav class="tabs">
+          <span class="tab on"><svg class="i"><use href="#i-receipt"/></svg>Expenses</span>
+          <span class="tab"><svg class="i"><use href="#i-bars"/></svg>Balances</span>
+          <span class="tab"><svg class="i"><use href="#i-swap"/></svg>Settle up<span class="badge">3</span></span>
+          <span class="tab"><svg class="i"><use href="#i-users"/></svg>Groups</span>
+          <span class="tab"><svg class="i"><use href="#i-user-plus"/></svg>Friends</span>
+        </nav>
+      </div></div>
+      <div class="screen-label">Expenses · dark · offline, an expense waiting to sync</div>
+    </div>
+
+    <!-- 9. Chat dark -->
+    <div>
+      <div class="phone"><div class="app" data-theme="dark">
+        <header class="hdr" style="padding-bottom:12px">
+          <div class="hdr-top" style="align-items:center;gap:12px">
+            <button class="icon-btn" aria-label="Back"><svg class="i"><use href="#i-back"/></svg></button>
+            <div class="stack"><span class="av sm c1">A</span><span class="av sm c4">H</span><span class="av sm c3">S</span></div>
+            <div><div style="font-weight:500">Lisbon Trip</div><div style="font-size:12px;color:var(--muted)">Sara is typing</div></div>
+          </div>
+        </header>
+        <div class="scroll">
+          <div class="bubbles">
+            <div class="daysep">Today</div>
+            <div style="font-size:12px;color:var(--muted);margin-left:4px">Hamza</div>
+            <div class="b them">Taxi from the airport was 36</div>
+            <div class="b them mid-them">Adding it now</div>
+            <div class="b-meta">14:02</div>
+            <div class="card exp-msg">
+              <div class="k">Expense added</div>
+              <div class="r"><span>Airport taxi</span><span class="mono">€36.00</span></div>
+              <div class="k" style="margin-top:2px">Your share €9.00</div>
+            </div>
+            <div class="b-meta" style="margin-top:4px">14:03</div>
+            <div class="b me">Thanks. I'll get the tram passes tomorrow</div>
+            <div class="b-meta r">Sent · 14:05</div>
+            <div style="font-size:12px;color:var(--muted);margin-left:4px">Sara</div>
+            <div class="b them">Surf lesson booked for 10:00</div>
+            <div class="b-meta">14:16</div>
+          </div>
+        </div>
+        <div class="composer">
+          <div class="input">Message Lisbon Trip</div>
+          <span class="send"><svg class="i"><use href="#i-up"/></svg></span>
+        </div>
+      </div></div>
+      <div class="screen-label">Group chat · dark</div>
+    </div>
+  </div>
+
+  <h2>Phase 2: the AI layer</h2>
+  <p class="note">Built only after the core app ships (guide section 10). The AI proposes and a person confirms, so the AI gets no look of its own: no sparkles, no gradient, no glow. It speaks with the app's own mark, square where people are round, and its drafts are dashed like every other claim that is not a fact yet.</p>
+  <div class="screens">
+
+    <!-- 10. Chat-to-expense, light -->
+    <div>
+      <div class="phone"><div class="app" data-theme="light">
+        <header class="hdr" style="padding-bottom:12px;position:relative;z-index:1">
+          <div class="hdr-top" style="align-items:center;gap:12px">
+            <button class="icon-btn" aria-label="Back"><svg class="i"><use href="#i-back"/></svg></button>
+            <div class="stack"><span class="av sm c1">A</span><span class="av sm c4">H</span><span class="av sm c3">S</span></div>
+            <div><div style="font-weight:500">Lisbon Trip</div><div style="font-size:12px;color:var(--muted)">4 members</div></div>
+          </div>
+        </header>
+        <div class="scroll" style="display:flex;flex-direction:column;justify-content:flex-end">
+          <div class="bubbles">
+            <div style="font-size:12px;color:var(--muted);margin-left:4px">Hamza</div>
+            <div class="b them">I covered the museum, 50</div>
+            <div class="sug done"><svg class="i" style="width:16px;height:16px"><use href="#i-check"/></svg>Added by Hamza<span class="v">€50.00</span></div>
+            <div style="font-size:12px;color:var(--muted);margin-left:4px">Sara</div>
+            <div class="b them">Lunch was 48, Bilal wasn't there</div>
+            <div class="sug">
+              <div class="from"><span class="mark xs" aria-hidden="true"></span>SplitLive · 14:21</div>
+              <div class="q">Add “Lunch” <span class="mono">€48.00</span>, paid by Sara, split equally between 3?</div>
+              <div class="wait">Waiting for Sara</div>
+            </div>
+            <div class="b me">I got the beach umbrellas, 18</div>
+            <div class="b-meta r">Sent · 14:30</div>
+            <div class="sug">
+              <div class="from"><span class="mark xs" aria-hidden="true"></span>SplitLive · 14:30</div>
+              <div class="q">Add “Beach umbrellas” <span class="mono">€18.00</span>, paid by you, split equally between 4?</div>
+              <div class="splitbar" style="margin-top:10px;height:8px" aria-hidden="true"><i class="c1" style="flex:1"></i><i class="c4" style="flex:1"></i><i class="c3" style="flex:1"></i><i class="c6" style="flex:1"></i></div>
+              <div class="shares"><span><span class="av sm c1">A</span>4.50</span><span><span class="av sm c4">H</span>4.50</span><span><span class="av sm c3">S</span>4.50</span><span><span class="av sm c6">B</span>4.50</span></div>
+              <div class="acts"><button class="btn primary sm">Add</button><button class="btn secondary sm">Dismiss</button></div>
+            </div>
+          </div>
+        </div>
+        <div class="composer">
+          <div class="input">Message Lisbon Trip</div>
+          <span class="send"><svg class="i"><use href="#i-up"/></svg></span>
+        </div>
+      </div></div>
+      <div class="screen-label">Group chat · light · suggestions from chat</div>
+    </div>
+
+    <!-- 11. @split, dark -->
+    <div>
+      <div class="phone"><div class="app" data-theme="dark">
+        <header class="hdr" style="padding-bottom:12px">
+          <div class="hdr-top" style="align-items:center;gap:12px">
+            <button class="icon-btn" aria-label="Back"><svg class="i"><use href="#i-back"/></svg></button>
+            <div class="stack"><span class="av sm c1">A</span><span class="av sm c4">H</span><span class="av sm c3">S</span></div>
+            <div><div style="font-weight:500">Lisbon Trip</div><div style="font-size:12px;color:var(--muted)">SplitLive is thinking</div></div>
+          </div>
+        </header>
+        <div class="scroll">
+          <div class="bubbles">
+            <div class="daysep">Today</div>
+            <div class="b me">@split why do I owe Hamza 166.60?</div>
+            <div class="b-meta r">Sent · 18:40</div>
+            <div style="font-size:12px;color:var(--muted);margin-left:32px">SplitLive</div>
+            <div class="bot-row">
+              <span class="mark bot" aria-hidden="true"></span>
+              <div class="b bot">
+                <p>You owe <span class="mono">€166.60</span> in total. You paid <span class="mono">€60.80</span> and your share is <span class="mono">€227.40</span>.</p>
+                <p>Hamza is owed the most (<span class="mono">€170.05</span>), so Settle up sends all of it to him in one payment.</p>
+                <p>Your biggest shares: Airbnb <span class="mono">€95.00</span>, Surf lesson <span class="mono">€36.00</span>, Rental car <span class="mono">€32.00</span>.</p>
+                <div class="foot">Numbers from this group's ledger</div>
+              </div>
+            </div>
+            <div class="b-meta" style="margin-left:36px">18:40</div>
+            <div style="font-size:12px;color:var(--muted);margin-left:4px">Sara</div>
+            <div class="b them">@split who hasn't paid anything yet?</div>
+            <div class="b-meta">18:42</div>
+          </div>
+        </div>
+        <div class="composer">
+          <div class="input">Message Lisbon Trip</div>
+          <span class="send" style="background:var(--raised);color:var(--muted)"><svg class="i"><use href="#i-up"/></svg></span>
+        </div>
+      </div></div>
+      <div class="screen-label">Group chat · dark · an @split answer</div>
+    </div>
+
+    <!-- 12. Edit group with AI switch, light -->
+    <div>
+      <div class="phone"><div class="app" data-theme="light">
+        <div class="sheet-dim"></div>
+        <div class="sheet">
+          <div class="grab"></div>
+          <div style="display:flex;align-items:flex-start"><div><h3>Edit group</h3><div class="sub">Only you can change this group</div></div><button class="icon-btn" style="margin-left:auto" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
+          <div class="field" style="margin-top:16px">
+            <label>Name</label>
+            <div class="input">Lisbon Trip</div>
+          </div>
+          <div class="field">
+            <label>Currency</label>
+            <div class="chips" style="margin-top:0;gap:6px;flex-wrap:nowrap"><span class="chip on mono" style="padding:0 10px">EUR</span><span class="chip mono" style="padding:0 10px">USD</span><span class="chip mono" style="padding:0 10px">GBP</span><span class="chip mono" style="padding:0 10px">PKR</span><span class="chip mono" style="padding:0 10px">AED</span><span class="chip mono" style="padding:0 10px">CHF</span></div>
+          </div>
+          <div class="sec-label" style="margin-top:20px">Members (4)</div>
+          <div class="split-row"><span class="av sm c1">A</span>You<span class="v" style="font-family:Onest;font-size:12px;color:var(--muted)">Creator</span></div>
+          <div class="split-row"><span class="av sm c4">H</span>Hamza</div>
+          <div class="split-row mut" style="font-size:13px">+ Sara and Bilal</div>
+          <div class="card ai-row">
+            <div style="flex:1">
+              <div class="t">AI suggestions</div>
+              <div class="s">Suggest expenses from chat and answer @split questions. Messages in this group are sent to an AI provider.</div>
+            </div>
+            <span class="switch on" role="switch" aria-checked="true" aria-label="AI suggestions"></span>
+          </div>
+          <div class="status pos" style="margin-top:auto"><svg class="i" style="width:16px;height:16px"><use href="#i-check"/></svg>Changes ready to save</div>
+          <button class="btn primary">Save changes</button>
+        </div>
+      </div></div>
+      <div class="screen-label">Edit group · light · owner turns AI on</div>
+    </div>
+  </div>
+
+  <div class="rules">
+    <div class="r"><h4>Suggestion card</h4><ul>
+      <li>Sits under the message it came from. Dashed line-strong border, radius 22, like Waiting for confirmation</li>
+      <li>Small mark + "SplitLive · time" in muted 12, then the question in 14, the amount in mono</li>
+      <li>Shares from allocate as avatar + mono amount</li>
+      <li>The payer sees Add (primary sm) and Dismiss (secondary sm). The author, if not the payer, sees only Dismiss. Everyone else sees "Waiting for Name" in muted text</li></ul></div>
+    <div class="r"><h4>Resolved and expired</h4><ul>
+      <li>Added collapses to a soft filled row (sel): check icon, "Added by Name", mono amount. Tapping opens the expense</li>
+      <li>Dismissed and Expired collapse the same way with no icon, muted text, at 60% opacity</li>
+      <li>A new card flashes accent-soft once, like a live row</li></ul></div>
+    <div class="r"><h4>SplitLive in chat</h4><ul>
+      <li>Avatar is the app mark: an ink rounded square, radius 7, so it never reads as a person</li>
+      <li>Bubble like theirs (card, hairline), up to 86% wide. Every amount in mono</li>
+      <li>Footer under a hairline: "Numbers from this group's ledger"</li>
+      <li>While it works, the chat header says "SplitLive is thinking" in the typing slot. No animated dots</li></ul></div>
+    <div class="r"><h4>Owner switch</h4><ul>
+      <li>A card row in Edit group: title, the provider note in ink-2, a switch on the right</li>
+      <li>Switch 44 by 26. Off = raised track. On = ink track with a white knob that springs across</li>
+      <li>View details shows "AI suggestions on" or "off" as plain text, no switch</li></ul></div>
+    <div class="r"><h4>Plain answers</h4><ul>
+      <li>Off-topic, check failed twice and AI off come from SplitLive as a normal bubble, without the ledger footer</li>
+      <li>Daily cost cap reached: a centred muted line in the chat, like a day separator</li></ul></div>
+    <div class="r"><h4>Offline</h4><ul>
+      <li>Add and Dismiss need the server, so they go to 45% opacity offline. Send still works: the message waits to send</li>
+      <li>Pending cards stay visible, so people can still read them</li></ul></div>
+  </div>
+
+  <h2>Colour</h2>
+  <p class="note">Clean neutrals with a breath of warmth, never a colour of their own. Ink is the primary action. Cobalt marks what needs you: unread counts, links, focus rings and the open group. Green, red and amber carry meaning only. Friend colours live in avatars and the split bar. Every text colour passes 4.5 to 1 on bg, card and raised.</p>
+  <div class="tok">
+    <div>
+      <h3>Light · daylight</h3>
+      <table>
+        <tr><td class="sw"><div class="swatch" style="background:#F4F4F2"></div></td><td>bg</td><td class="hex">#F4F4F2</td></tr>
+        <tr><td class="sw"><div class="swatch" style="background:#FFFFFF"></div></td><td>card (lifted surfaces, sheets)</td><td class="hex">#FFFFFF</td></tr>
+        <tr><td class="sw"><div class="swatch" style="background:#EAEAE6"></div></td><td>raised (tracks, disabled)</td><td class="hex">#EAEAE6</td></tr>
+        <tr><td class="sw"><div class="swatch" style="background:rgba(23,23,26,.07)"></div></td><td>sel (secondary buttons, chips, active tab)</td><td class="hex">ink 7%</td></tr>
+        <tr><td class="sw"><div class="swatch" style="background:rgba(255,255,255,.72)"></div></td><td>glass (tab bar, composer) + blur</td><td class="hex">white 72%</td></tr>
+        <tr><td class="sw"><div class="swatch" style="background:#17171A"></div></td><td>ink (text, primary button)</td><td class="hex">#17171A</td></tr>
+        <tr><td class="sw"><div class="swatch" style="background:#52525A"></div></td><td>ink-2 (secondary)</td><td class="hex">#52525A</td></tr>
+        <tr><td class="sw"><div class="swatch" style="background:#66666E"></div></td><td>muted (meta, icons)</td><td class="hex">#66666E</td></tr>
+        <tr><td class="sw"><div class="swatch" style="background:#2F54EB"></div></td><td>accent (cobalt)</td><td class="hex">#2F54EB</td></tr>
+        <tr><td class="sw"><div class="swatch" style="background:#E8EDFE"></div></td><td>accent-soft (row flash)</td><td class="hex">#E8EDFE</td></tr>
+        <tr><td class="sw"><div class="swatch" style="background:#17703F"></div></td><td>pos (owed to you)</td><td class="hex">#17703F</td></tr>
+        <tr><td class="sw"><div class="swatch" style="background:#B93C27"></div></td><td>neg (you owe, errors)</td><td class="hex">#B93C27</td></tr>
+        <tr><td class="sw"><div class="swatch" style="background:#8A5A06"></div></td><td>warn (pending)</td><td class="hex">#8A5A06</td></tr>
+      </table>
+    </div>
+    <div>
+      <h3>Dark · night</h3>
+      <table>
+        <tr><td class="sw"><div class="swatch" style="background:#0E0E10"></div></td><td>bg</td><td class="hex">#0E0E10</td></tr>
+        <tr><td class="sw"><div class="swatch" style="background:#1B1B1F"></div></td><td>card</td><td class="hex">#1B1B1F</td></tr>
+        <tr><td class="sw"><div class="swatch" style="background:#28282D"></div></td><td>raised</td><td class="hex">#28282D</td></tr>
+        <tr><td class="sw"><div class="swatch" style="background:rgba(243,243,244,.1)"></div></td><td>sel</td><td class="hex">ink 10%</td></tr>
+        <tr><td class="sw"><div class="swatch" style="background:rgba(30,30,34,.72)"></div></td><td>glass + blur</td><td class="hex">#1E1E22 72%</td></tr>
+        <tr><td class="sw"><div class="swatch" style="background:#F3F3F4"></div></td><td>ink (text, primary button)</td><td class="hex">#F3F3F4</td></tr>
+        <tr><td class="sw"><div class="swatch" style="background:#ABABB3"></div></td><td>ink-2</td><td class="hex">#ABABB3</td></tr>
+        <tr><td class="sw"><div class="swatch" style="background:#8F8F97"></div></td><td>muted</td><td class="hex">#8F8F97</td></tr>
+        <tr><td class="sw"><div class="swatch" style="background:#4A67F0"></div></td><td>accent fill / accent-text</td><td class="hex">#4A67F0 / #8FA3FF</td></tr>
+        <tr><td class="sw"><div class="swatch" style="background:#1C2342"></div></td><td>accent-soft</td><td class="hex">#1C2342</td></tr>
+        <tr><td class="sw"><div class="swatch" style="background:#56C48E"></div></td><td>pos</td><td class="hex">#56C48E</td></tr>
+        <tr><td class="sw"><div class="swatch" style="background:#F07A66"></div></td><td>neg</td><td class="hex">#F07A66</td></tr>
+        <tr><td class="sw"><div class="swatch" style="background:#E3A94F"></div></td><td>warn</td><td class="hex">#E3A94F</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <h3 style="font-size:16px;font-weight:500;margin-top:40px">Friend colours</h3>
+  <p class="note">Ten muted colours, white initial on each, assigned in order without repeats until all are used. None of them is green, red or amber, so a person's colour is never mistaken for a balance. They also fill the split bar.</p>
+  <div class="friends">
+    <div><span class="av c1">A</span>#A95A33</div><div><span class="av c2">O</span>#8E6A14</div><div><span class="av c3">S</span>#A84866</div>
+    <div><span class="av c4">H</span>#3E5CC5</div><div><span class="av c5">Z</span>#2D7398</div><div><span class="av c6">B</span>#2A7A73</div>
+    <div><span class="av c7">D</span>#576274</div><div><span class="av c8">M</span>#7A5A43</div><div><span class="av c9">A</span>#8A3F5C</div>
+    <div><span class="av c10">T</span>#4F6B2F</div>
+  </div>
+
+  <h2>Type, shape and motion</h2>
+  <div class="rules">
+    <div class="r"><h4>Type</h4><ul>
+      <li>Onest for everything you read: 400 text, 500 titles and buttons, 600 only for the wordmark</li>
+      <li>JetBrains Mono, tabular, for every amount, time and count</li>
+      <li>Sizes: 10 tab labels, 12 meta, 13 secondary, 15 body, 17 card titles, 20 sheet titles, 24 header title, 32 to 36 big balance, 34 landing headline</li>
+      <li>Tracking tightens as size grows: -0.02em from 24px up, 0 for body. Respect the phone's text size setting</li>
+      <li>Sentence case everywhere. No uppercase tracked labels, no italics</li></ul></div>
+    <div class="r"><h4>Shape and surfaces</h4><ul>
+      <li>4px grid. Page edge 16, card padding 16 to 20, list rows 64 tall</li>
+      <li>Continuous corners: cards 22, money cards 24, sheets 32, inputs 16. Buttons, chips, segmented control and tab bar are capsules</li>
+      <li>Depth by lift, not lines: light = a soft two-layer shadow, no border. Dark = surface steps with a faint top highlight</li>
+      <li>Hairlines only between rows, inset past the avatar</li>
+      <li>Touch targets at least 44. Small buttons 36</li></ul></div>
+    <div class="r"><h4>Glass</h4><ul>
+      <li>The tab bar floats: a glass capsule 12 from the edges and 14 from the bottom, content scrolls under it</li>
+      <li>The chat composer is the same glass. The header stays solid bg</li>
+      <li>Glass = the glass token + 24px blur (expo-blur). Never glass on glass</li>
+      <li>Reduce transparency setting: glass turns solid card</li></ul></div>
+    <div class="r"><h4>Motion (springs)</h4><ul>
+      <li>Springs, not curves, so every motion can be grabbed and reversed. Reanimated withSpring with dampingRatio + duration</li>
+      <li>Default: dampingRatio 1, 350 ms (no bounce). Sheets released with a flick: dampingRatio 0.8, 300 ms, starting at the finger's velocity</li>
+      <li>Press: scale 0.97 on press-in, instantly. Release springs back</li>
+      <li>Sheets and drawers follow the finger 1:1, rubber-band past the edge and leave the way they came</li>
+      <li>Split bar segments and balance bars spring to new widths. A changed balance counts to its value. New rows flash accent-soft. No looping motion</li>
+      <li>Reduce motion: short cross-fades instead of slides and springs</li></ul></div>
+    <div class="r"><h4>Buttons</h4><ul>
+      <li>Primary: ink capsule, white text (dark: off-white capsule, dark text)</li>
+      <li>Secondary: sel fill, ink text, no border</li>
+      <li>Destructive confirm: neg text on neg-soft</li>
+      <li>Disabled: 45% opacity. Add expense stays enabled offline (it syncs later); Add group turns raised grey with muted text</li></ul></div>
+    <div class="r"><h4>Status and badges</h4><ul>
+      <li>Connection: a dot and a word, no pill. Live green, Reconnecting and Syncing amber, Offline red, plus "· N to sync" while the queue has items</li>
+      <li>Counts and unread: cobalt badge, white mono number</li>
+      <li>Pending sync and Waiting to send: amber text on warn-soft, radius 8. Couldn't sync: neg text on neg-soft, with Edit and Discard</li>
+      <li>Currency: plain mono text next to the name</li></ul></div>
+    <div class="r"><h4>Icons</h4><ul>
+      <li>lucide-react-native, 18 in rows and buttons, 22 in the tab bar, stroke 1.5</li>
+      <li>Icons take the text colour of their role. No coloured icons</li>
+      <li>Tabs: receipt, bars, arrows, users, user-plus</li></ul></div>
+  </div>
+
+  <h2>What changed from the prototype</h2>
+  <table class="changes">
+    <tr><th>Before</th><th>After</th></tr>
+    <tr><td>Electric violet everywhere, violet-to-green gradient text, gradient buttons and FAB</td><td>Ink capsule buttons, one cobalt accent for what needs you, no gradients</td></tr>
+    <tr><td>Radial violet and green glows on the landing, spring-green glowing tab bar</td><td>Soft lifted cards and a floating glass tab bar with a capsule on the active tab</td></tr>
+    <tr><td>Tilted floating cards and feature chips under the landing headline</td><td>One real receipt from the seed data, split between four friends</td></tr>
+    <tr><td>Uppercase tracked labels (YOUR BALANCE, TODAY, YOU OWE)</td><td>Sentence case labels in muted text</td></tr>
+    <tr><td>Bricolage Grotesque, Figtree and IBM Plex Mono at heavy weights</td><td>Onest and JetBrains Mono at 400 to 500</td></tr>
+    <tr><td>Saturated rainbow avatars</td><td>Ten muted friend colours that never clash with balance colours, also used in the split bar</td></tr>
+    <tr><td>Pill badges for Live, EUR, Open and counts</td><td>A dot and a word, plain mono currency, small cobalt counts</td></tr>
+    <tr><td>First redesign: warm paper, hairlines and a torn receipt edge (felt like paper)</td><td>Clean neutrals, lift instead of lines, glass chrome and spring motion. The split bar is the new signature</td></tr>
+    <tr><td>"Split costs. Stay square."</td><td>"Keep a running tab with your friends"</td></tr>
+    <tr><td>Guide 10.5: a sparkle icon on suggestions and a sparkle avatar for SplitLive</td><td>The app's own ink-square mark. Sparkles are the most common AI tell</td></tr>
+  </table>
+
+  <p class="credit">Direction and audit with unslop by Damir Sokolovsky (@heydamir), CC BY 4.0. Palette and type cross-checked with taste-skill and ui-ux-pro-max. Motion and materials follow the apple-design skill (Designing Fluid Interfaces, WWDC 2018).</p>
+</main>
+</body>
+</html>
