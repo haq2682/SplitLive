@@ -1,0 +1,41 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Django local uploads (receipts, avatars)
+media/
+
+# Node / Expo
+node_modules/
+.expo/
+dist/
+web-build/
+coverage/
+
+# Playwright
+test-results/
+playwright-report/
+playwright/.cache/
+
+# Editor / OS
+.DS_Store
+.idea/
+.vscode/
+
+# Claude Code: local settings, session notes, disabled skills
+.claude/settings.local.json
+.claude/skills-disabled/
+.remember/
+
+# Private planning
+.docs/sprint-timeline.md
