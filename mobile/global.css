@@ -1,0 +1,164 @@
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/preflight.css" layer(base);
+@import "tailwindcss/utilities.css";
+@import "nativewind/theme";
+
+/* SplitLive tokens (CLAUDE.md section 9). Light values are the defaults;
+   dark comes from the system setting (native) or the .dark class (web). */
+@theme {
+  --color-bg: #f4f4f2;
+  --color-card: #ffffff;
+  --color-raised: #eaeae6;
+  --color-sel: rgba(23, 23, 26, 0.07);
+  --color-glass: rgba(255, 255, 255, 0.72);
+  --color-glass-edge: rgba(255, 255, 255, 0.6);
+  --color-ink: #17171a;
+  --color-on-primary: #ffffff;
+  --color-ink-2: #52525a;
+  --color-muted: #66666e;
+  --color-line: rgba(23, 23, 26, 0.08);
+  --color-line-strong: rgba(23, 23, 26, 0.14);
+  --color-accent: #2f54eb;
+  --color-accent-text: #2f54eb;
+  --color-accent-soft: #e8edfe;
+  --color-pos: #17703f;
+  --color-pos-soft: #e3f1e8;
+  --color-neg: #b93c27;
+  --color-neg-soft: #f8e6e2;
+  --color-warn: #8a5a06;
+  --color-warn-soft: #f7edd6;
+
+  /* Friend colours: avatars and the split bar only */
+  --color-f1: #a95a33;
+  --color-f2: #8e6a14;
+  --color-f3: #a84866;
+  --color-f4: #3e5cc5;
+  --color-f5: #2d7398;
+  --color-f6: #2a7a73;
+  --color-f7: #576274;
+  --color-f8: #7a5a43;
+  --color-f9: #8a3f5c;
+  --color-f10: #4f6b2f;
+
+  /* Custom fonts pick their weight by file, so each weight is its own family */
+  --font-body: "Onest_400Regular";
+  --font-title: "Onest_500Medium";
+  --font-brand: "Onest_600SemiBold";
+  --font-mono: "JetBrainsMono_400Regular";
+  --font-mono-medium: "JetBrainsMono_500Medium";
+}
+
+@layer theme {
+  :root {
+    --sl-shadow-soft: 0 1px 2px rgba(23, 23, 26, 0.04), 0 4px 16px rgba(23, 23, 26, 0.05);
+    --sl-shadow-float: 0 2px 6px rgba(23, 23, 26, 0.06), 0 12px 32px rgba(23, 23, 26, 0.12);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --color-bg: #0e0e10;
+      --color-card: #1b1b1f;
+      --color-raised: #28282d;
+      --color-sel: rgba(243, 243, 244, 0.1);
+      --color-glass: rgba(30, 30, 34, 0.72);
+      --color-glass-edge: rgba(255, 255, 255, 0.08);
+      --color-ink: #f3f3f4;
+      --color-on-primary: #0e0e10;
+      --color-ink-2: #ababb3;
+      --color-muted: #8f8f97;
+      --color-line: rgba(243, 243, 244, 0.07);
+      --color-line-strong: rgba(243, 243, 244, 0.14);
+      --color-accent: #4a67f0;
+      --color-accent-text: #8fa3ff;
+      --color-accent-soft: #1c2342;
+      --color-pos: #56c48e;
+      --color-pos-soft: #13261c;
+      --color-neg: #f07a66;
+      --color-neg-soft: #2d1915;
+      --color-warn: #e3a94f;
+      --color-warn-soft: #2b2212;
+      --sl-shadow-soft: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      --sl-shadow-float: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+  }
+
+  /* Web: the theme toggle sets a class on <html>, which beats the media query */
+  :root.dark {
+    --color-bg: #0e0e10;
+    --color-card: #1b1b1f;
+    --color-raised: #28282d;
+    --color-sel: rgba(243, 243, 244, 0.1);
+    --color-glass: rgba(30, 30, 34, 0.72);
+    --color-glass-edge: rgba(255, 255, 255, 0.08);
+    --color-ink: #f3f3f4;
+    --color-on-primary: #0e0e10;
+    --color-ink-2: #ababb3;
+    --color-muted: #8f8f97;
+    --color-line: rgba(243, 243, 244, 0.07);
+    --color-line-strong: rgba(243, 243, 244, 0.14);
+    --color-accent: #4a67f0;
+    --color-accent-text: #8fa3ff;
+    --color-accent-soft: #1c2342;
+    --color-pos: #56c48e;
+    --color-pos-soft: #13261c;
+    --color-neg: #f07a66;
+    --color-neg-soft: #2d1915;
+    --color-warn: #e3a94f;
+    --color-warn-soft: #2b2212;
+    --sl-shadow-soft: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    --sl-shadow-float: 0 12px 32px rgba(0, 0, 0, 0.45);
+  }
+
+  :root.light {
+    --color-bg: #f4f4f2;
+    --color-card: #ffffff;
+    --color-raised: #eaeae6;
+    --color-sel: rgba(23, 23, 26, 0.07);
+    --color-glass: rgba(255, 255, 255, 0.72);
+    --color-glass-edge: rgba(255, 255, 255, 0.6);
+    --color-ink: #17171a;
+    --color-on-primary: #ffffff;
+    --color-ink-2: #52525a;
+    --color-muted: #66666e;
+    --color-line: rgba(23, 23, 26, 0.08);
+    --color-line-strong: rgba(23, 23, 26, 0.14);
+    --color-accent: #2f54eb;
+    --color-accent-text: #2f54eb;
+    --color-accent-soft: #e8edfe;
+    --color-pos: #17703f;
+    --color-pos-soft: #e3f1e8;
+    --color-neg: #b93c27;
+    --color-neg-soft: #f8e6e2;
+    --color-warn: #8a5a06;
+    --color-warn-soft: #f7edd6;
+    --sl-shadow-soft: 0 1px 2px rgba(23, 23, 26, 0.04), 0 4px 16px rgba(23, 23, 26, 0.05);
+    --sl-shadow-float: 0 2px 6px rgba(23, 23, 26, 0.06), 0 12px 32px rgba(23, 23, 26, 0.12);
+  }
+}
+
+/* Gluestack component names mapped onto the SplitLive palette */
+@theme inline {
+  --color-primary: var(--color-ink);
+  --color-primary-foreground: var(--color-on-primary);
+  --color-background: var(--color-bg);
+  --color-foreground: var(--color-ink);
+  --color-secondary: var(--color-sel);
+  --color-secondary-foreground: var(--color-ink);
+  --color-muted-foreground: var(--color-muted);
+  --color-destructive: var(--color-neg);
+  --color-border: var(--color-line);
+  --color-input: var(--color-card);
+  --color-ring: var(--color-accent);
+  --color-popover: var(--color-card);
+  --color-popover-foreground: var(--color-ink);
+  --color-accent-foreground: var(--color-ink);
+}
+
+/* Depth by lift: soft shadow in light, faint top highlight in dark */
+@utility shadow-soft {
+  box-shadow: var(--sl-shadow-soft);
+}
+
+@utility shadow-float {
+  box-shadow: var(--sl-shadow-float);
+}

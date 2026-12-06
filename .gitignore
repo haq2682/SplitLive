@@ -39,3 +39,6 @@ playwright/.cache/
 
 # Private planning
 .docs/sprint-timeline.md
+
+# Playwright MCP screenshots and logs
+.playwright-mcp/

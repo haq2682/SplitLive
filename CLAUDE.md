@@ -119,6 +119,7 @@ These rules are working if diffs have fewer unnecessary changes, fewer rewrites 
 | Layer | Choice |
 |---|---|
 | Mobile | React Native + **Expo** (TypeScript, Expo Router) |
+| Package manager | **pnpm** (the user is learning it): `pnpm add`, `pnpm dlx` instead of `npx`, `pnpm expo install` for Expo packages; `nodeLinker: hoisted` in `pnpm-workspace.yaml` |
 | UI library | **Gluestack UI**, the NativeWind-based version (v2 or later), with theme tokens for light/dark |
 | Styling | **NativeWind** = TailwindCSS for React Native, used for all styling. Theme tokens are CSS variables in NativeWind's `global.css` (light + dark). What Tailwind classes can't express (animated values, platform shadows, blur, computed sizes) goes in `StyleSheet.create` or Reanimated animated styles. React Native has no browser CSS engine: plain `.css` works only through NativeWind's `global.css`, and **SCSS is not supported** |
 | Motion | **react-native-reanimated** (springs) + **react-native-gesture-handler** (both ship with the Expo template), following the apple-design skill (section 9) |
@@ -410,6 +411,11 @@ Visual source of truth: `.docs/SplitLive-Design.html` (screens, tokens, rules). 
   - Add (primary sm) + Dismiss (secondary sm) for the payer, only Dismiss for an author who is not the payer, `Waiting for Name` for others
 
   Resolved cards collapse to one sel-filled row: `Added by Name` with a check icon, or muted Dismissed / Expired at 60%. Assistant bubble = theirs style with every amount in mono and the footer `Numbers from this group's ledger`. "SplitLive is thinking" goes in the typing slot, with no animated dots. The Edit group `AI suggestions` row is a card with a 44×26 switch (on = ink track; the white knob springs across).
+- **Responsive on every device** (NativeWind):
+  - Works from small phones (320 wide) to tablets and Expo web: layouts use flex, `flex-1`, `w-full`, `min-w-0` and `shrink`, never fixed screen widths or heights; long names truncate (`numberOfLines`) instead of pushing amounts off screen.
+  - On wide screens content sits in a centred column (`w-full max-w-[560px] self-center`, sheets too); use `sm:`/`md:` variants only for that kind of change.
+  - Safe areas via `react-native-safe-area-context` (notch, home bar, tab bar offset). Text scales with the phone's font size, so text rows use `min-h` not fixed `h`. Portrait only (app.json).
+  - Check each screen on Expo web at 320, 375, 430 and 768 wide before calling it done.
 - **Every screen has all its states.** Each list, card and form ships with its empty, loading, error and offline versions in the markup (rule 8), not only the happy path:
   - **Empty:** a short title + one line from section 10 (e.g. `No groups yet`), plus the next-step button where the prototype has one. Never a blank screen.
   - **Loading:** skeleton rows in `raised` shaped like the real content (no spinners on lists, no looping shimmer); small spinner only inside a pressed button, which stays disabled.

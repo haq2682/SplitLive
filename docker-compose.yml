@@ -1,0 +1,112 @@
+x-backend: &backend
+  image: splitlive-backend
+  build:
+    context: ./backend
+    dockerfile: Dockerfile
+  env_file: .env
+  volumes:
+    - ./backend/media:/media
+  develop:
+    watch:
+      - action: sync+restart
+        path: ./backend
+        target: /app
+      - action: rebuild
+        path: ./backend/requirements.txt
+      - action: rebuild
+        path: ./backend/requirements-dev.txt
+  depends_on:
+    postgres:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+    rabbitmq:
+      condition: service_healthy
+
+services:
+  backend:
+    <<: *backend
+    ports:
+      - "8000:8000"
+
+  rabbitmq-consumer:
+    <<: *backend
+    command: python manage.py run_consumers
+    profiles: [workers]
+
+  celery-worker:
+    <<: *backend
+    command: celery -A django_splitlive worker -l info
+    profiles: [workers]
+
+  celery-beat:
+    <<: *backend
+    command: celery -A django_splitlive beat -l info
+    profiles: [workers]
+
+  ocr-worker:
+    image: splitlive-ocr
+    build:
+      context: ./ocr
+      dockerfile: Dockerfile
+    env_file: .env
+    volumes:
+      - ./backend/media:/media
+    develop:
+      watch:
+        - action: sync+restart
+          path: ./ocr
+          target: /app
+        - action: rebuild
+          path: ./ocr/requirements.txt
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    profiles: [workers]
+
+  postgres:
+    image: postgres:17
+    restart: always
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    environment:
+      - POSTGRES_DB=${POSTGRES_DB}
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      retries: 10
+
+  redis:
+    image: redis:8
+    restart: always
+    ports:
+      - "127.0.0.1:6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 10
+
+  rabbitmq:
+    image: rabbitmq:4.3.8-management
+    hostname: rabbitmq
+    restart: always
+    ports:
+      - "127.0.0.1:15672:15672"
+      - "127.0.0.1:5672:5672"
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    environment:
+      - RABBITMQ_DEFAULT_USER=${RABBITMQ_DEFAULT_USER}
+      - RABBITMQ_DEFAULT_PASS=${RABBITMQ_DEFAULT_PASS}
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      retries: 10
+
+volumes:
+  postgres-data:
+  rabbitmq-data:

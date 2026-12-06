@@ -1,0 +1,28 @@
+# Web framework and API
+Django==5.2.20
+djangorestframework==3.18.3
+djangorestframework-simplejwt==5.5.1
+django-cors-headers==4.9.0
+drf-spectacular==0.30.0
+
+# Real time (Channels + Redis layer, served by Uvicorn; [standard] adds WebSocket support)
+channels==4.3.2
+channels-redis==4.3.0
+uvicorn[standard]==0.55.0
+
+# Database
+psycopg[binary]==3.3.9
+
+# Messaging and background jobs
+pika==1.5.1
+celery==5.7.0
+
+# Google sign-in (verifies ID tokens)
+google-auth==2.63.3
+requests==2.34.2
+
+# Avatar uploads (Django's ImageField needs it)
+Pillow==13.0.0
+
+# Error monitoring
+sentry-sdk==3.0.2

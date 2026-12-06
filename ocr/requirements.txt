@@ -1,0 +1,12 @@
+# Tesseract itself is installed with apt in ocr/Dockerfile; this is only the Python wrapper
+pytesseract==0.3.13
+
+# Image preprocessing: crop, greyscale, threshold, deskew, resize
+Pillow==13.0.0
+opencv-python-headless==5.1.0.95
+
+# Consume receipt.uploaded, publish receipt.parsed
+pika==1.5.1
+
+# Error monitoring
+sentry-sdk==3.0.2
