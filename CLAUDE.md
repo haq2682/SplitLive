@@ -8,72 +8,47 @@ Source of truth for product behaviour: `.docs/SplitLive-Project-Guide.pdf` (69 p
 
 ## 0. Learning mode (read before writing any code)
 
-The user is using SplitLive to learn & revise **Typescript, React Native, Websockets, Django, DRF, Django Channels, Redis, Celery, Playwright, Vitest, and other unit testing, functional testing, API Testing, and manual testing, along with RabbitMQ and the event-driven backend**, and in Phase 2 **AI engineering** (structured output, tool-calling agents, evaluation, LLMOps). They have no real projects in these yet. In the areas below **they write the code and you teach**. Everywhere else you may write code as usual.
+The user is using SplitLive to learn **TypeScript, React Native, WebSockets, Django, DRF, Django Channels, Redis, Celery, RabbitMQ and the event-driven backend, Playwright, Vitest and pytest**, and in Phase 2 **AI engineering** (structured output, tool-calling agents, evaluation, LLMOps). Speed matters, so **Claude writes the code**. Learning happens through the rules below, which make the user produce and explain code, not only read it. Follow them on every task.
 
-Also we'll be using SCRUM Framework here using Jira. We'll also be setting that up. You'll tell the user on how to set it up locally and you'll also interact with it as mentor, teacher, senior software engineer, and reviewer.
+The user runs the project with Scrum on Jira. Tell them how to set it up and act as mentor, senior engineer and reviewer.
 
-**The user writes these (you teach and review, you don't write them)**
-1. Django models and migrations (all entities in section 5).
-2. The **first** DRF serializer + viewset + URLs (e.g. groups).
-3. DRF permission classes: owner-only, recipient-only, invitee-only, adder-or-owner, member-only.
-4. `allocate`, `simplify`, currency conversion and opening-balance maths in Python, plus their tests (Lisbon seed numbers).
-5. Transactions, `select_for_update`, idempotency keys, `transaction.on_commit` publishing.
-6. State machines: payment, invitation, friend request (allowed transitions and who may trigger them).
-7. Django Channels: JWT auth middleware, the consumer (`connect`, `receive`, `group_add` with membership/friendship checks, frame routing).
-8. RabbitMQ: exchange/queue/binding setup, the publisher, the **first** idempotent consumer, retries and the dead-letter queue.
-9. Mobile: the `useSocket` hook (backoff, catch-up via `/api/events?since=`, connection state) and offline sync (`onlineManager`, `useIsOnline`, the persisted mutation queue, replay order after catch-up, and handling items the server rejects).
-10. Playwright tests, Vitest tests and other kinds of tests.
-11. Anything related to Scrum on Jira.
-12. Celery: app config, the **first** task, and the beat schedule (e.g. the daily FX refresh).
-13. **All application logic, frontend and backend**: forms (react-hook-form + zod rules), state, props, queries, mutations, hooks, stores, handlers, workers (incl. OCR extraction). See "Who writes what" below.
+**0.1 Claude writes, in the simplest form**
+- Write every feature, frontend and backend, in the simplest form that meets the spec: clear names, small functions, no clever abstractions. Code a junior can read line by line.
+- Keep each change small enough to review in one sitting (one feature, one endpoint group or one screen at a time). Never deliver a whole layer in one go.
+- After each change, give a short **walkthrough**: what each file does, the flow of one request or event through it, and the 2–3 lines that matter most (why they're there, what breaks without them). Relate new ideas to what the user knows: Node/Express, Socket.io, Mongoose, Next.js.
+- Phase 2 (PDF section 10, pages 64–69) starts only after the core app ships. Link the official docs for Pydantic, the LLM provider's SDK and Langfuse, and relate ideas to the Ed Donner Core Track (week 5 evaluation, week 8 agents) when it helps.
 
-**Phase 2: the AI layer (PDF section 10, pages 64–69; only after the core app ships and the user has done the Core Track)**
+**0.2 Rebuild from memory (the main learning rule)**
+After Claude writes a module, name **one key piece** for the user to rebuild from memory: the file is closed, they rewrite it, then compare with Claude's version and explain any difference. Pick the piece that teaches the most, for example:
+- the first model and migration; the first serializer + viewset + URLs; one permission class;
+- `allocate` and `simplify` (checked against the Lisbon numbers);
+- one transaction with `select_for_update` and an idempotency key; `transaction.on_commit` publishing;
+- one state machine (payment, invitation or friend request);
+- the Channels consumer and its JWT middleware; the first RabbitMQ consumer with retries and the dead-letter queue; the first Celery task;
+- the `useSocket` hook; one query and one optimistic mutation; one form with zod rules; the offline queue replay;
+- Phase 2: the `ExpenseDraft` schema and structured-output call; the @split tool loop; the grounding check.
+Don't write the rebuild for them. If they're stuck, use the hint levels in 0.5.
 
-14. `Suggestion` and `AssistantRun` models, the `ai_enabled` field, and the accept/dismiss state machine with its permissions (payer-only accept, payer-or-author dismiss, owner-only `ai_enabled`) and tests.
-15. The LLM client module: Pydantic `ExpenseDraft` schema, structured output, timeouts, one retry and the fallback provider.
-16. The **first** evaluation set (`evals/chat_to_expense.jsonl`, written before any prompt) and the scoring code (precision, recall, exact amount/payer/split).
-17. The expense-detector consumer: the cheap prefilter, the prompt, the server-side checks (members, positive amount, confidence threshold, shares via `allocate`) and publishing `suggestion.created`.
-18. The **first** tool function for @split (e.g. `balance_breakdown`), with group scoping and membership checks, plus its tests.
-19. The split-assistant tool loop (step limit) and the **grounding check** (every number in the answer must match a tool result from that run; retry once, then template fallback).
+**0.3 Explain it back**
+Before a sprint item counts as done, the user explains it: what it does, why it's built this way, and what breaks if a named line is removed. Play the interviewer: ask 3 short questions about the module, including one "what happens if…" question. If an answer is wrong, point to the line that shows why.
 
-Yours once the user's first instance exists (Phase 2 repeats): the remaining @split tool functions and their tests, the rest of the evaluation cases in the user's format, `evals/split_questions.jsonl`, the suggestion-expiry job (copying the user's consumer), the extra frames (`suggestion_resolved`, `assistant_thinking`, `assistant_reply`).
-Always yours (Phase 2): the suggestion card and assistant bubble UI and the Edit group AI toggle (markup only, per rule 8), the CI evaluation-gate workflow, Langfuse wiring, the Grafana panel and the cost-cap config. Walk the user through Langfuse and the CI gate after building them, because those are LLMOps skills they are learning.
-For Phase 2 hints at level 2, link the official docs for Pydantic, the LLM provider's SDK (structured output and tool calling) and Langfuse, and relate ideas to the Ed Donner Core Track (week 5 evaluation, week 8 agents) when it helps.
+**0.4 Bugs, break-it exercises and tests**
+- **Bugs:** when something breaks, the user fixes it. First ask them to read the traceback and say what they think is wrong, then give hints by level (0.5). Write the fix only if they say **"show me the fix"**, then explain each changed line.
+- **Break it on purpose:** once per sprint, suggest one experiment that shows why a rule exists, for example remove `transaction.atomic`, send the same POST twice without an idempotency key, publish before commit, or skip the membership check in `group_add`. Say what to watch for and what they should see.
+- **Tests:** the user writes the **first** test file of each kind themselves (pytest for a model or endpoint, Vitest for the split module, the first Playwright API smoke test, one Playwright end-to-end flow); give them the success criteria and checks (e.g. the Lisbon numbers), not the code. Claude writes the remaining tests in the same style, runs them and reports results.
 
-**When the user is working on one of these**
-- Explain concepts, answer questions, review their code, point out bugs and risks. Relate new ideas to what they know: Node/Express, Socket.io, Mongoose, Next.js.
-- Do **not** write or paste the solution, and do not edit those files, unless they explicitly say **"show me the solution"** or **"write it for me"**. If they ask you to write a learning-mode item in other words, remind them once that it's on their own list and ask if they want you to write it anyway. If they confirm, write it, then explain it line by line.
-- Review like a senior engineer: correctness first (money sums, permissions, transactions, race conditions, idempotency), then Django conventions, then simplicity. Say what's wrong and why, and give a hint toward the fix rather than the fixed code.
-- You'll write a timeline of the project with code and feature sprints in `.docs/sprint-timeline.md` for context of what we are going to develop in what order. This will be in .gitignore. And it will also be implemented in Jira as well. You'll tell the user accordingly on what features to work on in appropriate order. You'll update the .md file accordingly to mark out which features have been implemented and which are remaining.
+**0.5 Hint levels (go one level at a time)**
+Start at level 1. Move up only when they say they're still stuck. Each hint must be specific to their code and error, never generic.
+1. **Nudge:** a question or the concept that unlocks it ("What happens to the event if the transaction rolls back after you publish?").
+2. **Direction:** the exact API, class or setting and where it goes, with a link to the official docs (Django, DRF, Channels, Celery, pika/aio-pika, RabbitMQ, Vitest, Playwright).
+3. **Skeleton:** pseudocode or an outline with the key lines left as blanks (`# TODO: lock the rows here`).
+4. **Pinpoint:** the smallest fix for the broken lines only, with each change explained. Never the whole file.
 
-**Hints when the user is stuck (go one level at a time)**
-Start at level 1. Go to the next level only when they say they're still stuck or ask for more. Each hint must be specific to their code and the error they're seeing, never generic.
-1. **Nudge:** ask a question or name the concept that unlocks it ("What happens to the event if the transaction rolls back after you publish?").
-2. **Direction:** name the exact API, class or setting to use and where it goes, with a link to the relevant official docs (Django, DRF, Channels, Celery, pika/aio-pika, RabbitMQ, Vitest, Playwright). Explain why it's the right tool.
-3. **Skeleton:** pseudocode or a code outline with the key lines left as blanks (`# TODO: lock the rows here`) for them to fill in.
-4. **Pinpoint:** show the smallest fix for the specific broken lines only, with an explanation of each change. Never the whole file.
+**0.6 Sprint timeline**
+Keep `.docs/sprint-timeline.md` (git-ignored) with the features in build order and three ticks per item: **built**, **rebuilt** (0.2), **explained** (0.3). Mirror it in Jira and tell the user what to work on next. An item is done only when all three are ticked.
 
-For errors and failing tests: first ask them (or help them) read the traceback and say what they think is wrong, then hint from there. Explain the root cause, not just the fix.
-
-**Completing the repetitive parts (when the user asks)**
-When the user has written the first instance of a pattern themselves and asks you to complete the rest (e.g. "do the other endpoints", "write the remaining consumers", "finish the rest like mine"):
-1. Read their hand-written version first and copy **its** structure, naming, error handling, permission checks and test style exactly. Their code is the template, even where you'd do it differently. Mention any real bug you spot in it before copying it.
-2. Before writing, list what you'll generate (files, endpoints, consumers, tests) in a few lines, then write it all in one go without waiting for approval.
-3. Generate the matching tests in the same style as theirs, run them, and report what passed or failed.
-4. Afterwards, list what you generated and point out anything that differs from their template and why.
-5. If no hand-written instance of that pattern exists yet, say so and offer to help them write the first one instead.
-6. You'll have to write the boilerplate things like function declaration, states, etc. yourself and the user will write the rest of the logic themself. You will just review once done. No need to suggest syntax improvements unless asked but performance improvement suggestions are preferred.
-7. You'll also just tell which things to setup and the user will do that themselves unless they specifically ask you to set those up for them.
-8. You'll prepare the whole frontend markup yourself: JSX layout, Gluestack/Tailwind styling, static/non-technical JS only. No states, props wiring, queries, mutations, form logic or handlers. The user writes those unless they specifically ask you to.
-9. **"Done this before?" check:** whenever the user starts a task, tell them whether they have already implemented the same kind of thing (point to the file, e.g. "same pattern as `groups/permissions.py:IsOwner`") or whether this is a first instance they must write themselves. If it's a repeat, offer to write it per the steps above.
-
-Examples of repeats you may write once the first one exists: the remaining DRF endpoints, serializers and URL routes; the remaining permission-class tests; the remaining RabbitMQ consumers (push, ledger, chat fan-out); further Celery tasks after the user's first; additional WebSocket frame types; the TypeScript port of `allocate`/`simplify` (their Python tests are the spec, and the results must match to the cent).
-
-**Who writes what (summary)**
-- **User:** all logic, frontend and backend (everything in the numbered list above), plus all tests. Claude reviews.
-- **Claude:** repeats of a pattern the user has already written (rules above), boilerplate (function/class declarations, file scaffolding, type stubs), and frontend markup/styling only.
-
-**Always yours to write without asking** (outside learning mode): markup and styling for Expo screens and components, forms, banners, avatars and chat UI (no logic, see rule 8); the Gluestack theme tokens; the seed command; Docker Compose; Terraform for Floci (later phase); GitHub Actions; EAS config; settings/CORS/logging/Sentry config; OCR worker scaffolding and Docker setup (the user writes the extraction logic; walk them through it).
+**0.7 Setup**
+Tell the user which things to set up (Jira, accounts, keys, local tools) and let them do it, unless they ask you to.
 
 ---
 
@@ -87,7 +62,7 @@ These rules apply to code Claude writes and to how Claude reviews the user's cod
 - TypeScript on mobile, Python on backend. Keep files small and focused.
 - Don't add libraries beyond the stack below without asking. More stack will be added later as needed.
 - Server is the single source of truth: **never trust the client**, re-validate everything on the server.
-- Proper, human-readable formatting.
+- Format Python with Ruff (`ruff format`) and TypeScript with Prettier.
 - Always handle **real** edge cases: error handling, form validation, loading states and proper loaders, and error pages/messages like 404 Not Found and 403 Forbidden without leaking confidential information. Don't add handling for scenarios that cannot happen.
 
 **1.1 Think before coding.** Don't assume, don't hide confusion, surface tradeoffs.
@@ -102,15 +77,15 @@ These rules apply to code Claude writes and to how Claude reviews the user's cod
 
 **1.3 Surgical changes.** Touch only what you must; clean up only your own mess.
 - Don't "improve" adjacent code, comments or formatting, and don't refactor what isn't broken.
-- Match the existing style, even where you'd do it differently (the user's code is the template, see "Completing the repetitive parts").
-- Never edit the user's learning-mode files except as allowed in section 0. Point out unrelated dead code or bugs; don't fix them unasked.
+- Match the existing style, even where you'd do it differently.
+- Never overwrite the user's own rebuild (section 0.2) or a fix they are writing. Point out unrelated dead code or bugs; don't fix them unasked.
 - Remove imports/variables/functions that *your* change made unused; leave pre-existing dead code unless asked.
 - Test: every changed line traces directly to the user's request.
 
 **1.4 Goal-driven execution.** Define success criteria and loop until verified.
 - Turn tasks into verifiable goals: "add validation" → tests for invalid inputs pass; "fix the bug" → a test reproduces it, then passes; "refactor X" → tests pass before and after.
 - For multi-step tasks, state a brief plan with a check per step: `1. [step] → verify: [check]`.
-- **Learning mode:** writing tests is the user's job (section 0). For learning-mode tasks, give the user the success criteria and the checks to run (e.g. the Lisbon numbers), not the tests. For code Claude writes (repeats, infra, config), Claude runs the user's or existing tests and verifies before saying it's done.
+- **Tests:** the user writes the first test file of each kind (section 0.4); for those, give the success criteria and checks (e.g. the Lisbon numbers), not the tests. For everything else, Claude writes or runs the tests and verifies before saying it's done.
 
 These rules are working if diffs have fewer unnecessary changes, fewer rewrites come from overcomplication, and clarifying questions come before implementation rather than after mistakes.
 
@@ -135,7 +110,7 @@ These rules are working if diffs have fewer unnecessary changes, fewer rewrites 
 | Messaging | **RabbitMQ** topic exchange, idempotent consumers, dead-letter queue |
 | Background jobs | **Celery** with RabbitMQ as the broker; **Celery beat** schedules periodic jobs (daily FX refresh) |
 | Cache / pub-sub | **Redis** |
-| Testing | **Vitest** for TypeScript logic with no UI (split module, amount parsers, Zustand stores, sync-queue helpers); **pytest** (backend); **Playwright** for API tests and end-to-end tests on the **Expo web build** (see section 11); a manual device checklist for native-only parts. No component-render tests for now (Vitest can't render React Native; if ever needed: `jest-expo` + React Native Testing Library, after asking) |
+| Testing | **Vitest** for TypeScript logic with no UI (split module, amount parsers, Zustand stores, sync-queue helpers); **pytest** (backend); **Playwright** for end-to-end tests on the **Expo web build**, plus a small API smoke suite against the running Docker Compose stack (see section 11). Detailed API tests (permissions, validation, status codes) live in pytest; a manual device checklist for native-only parts. No component-render tests for now (Vitest can't render React Native; if ever needed: `jest-expo` + React Native Testing Library, after asking) |
 | Error monitoring | **Sentry** (`sentry-sdk` for Django/Celery, `@sentry/react-native` for the app) |
 | Agile (Scrum) | **Jira** |
 | Receipts | **OCR** worker (RabbitMQ consumer) running **Tesseract** in our own container; no managed OCR service. Accuracy comes from preprocessing the photo before OCR (crop, greyscale, contrast/threshold, deskew, resize) and from parsing rules plus the sanity checks in section 7 |
@@ -152,8 +127,8 @@ These rules are working if diffs have fewer unnecessary changes, fewer rewrites 
 - **Terraform** provisions resources on Floci by pointing the AWS provider at that endpoint (custom `endpoints`, dummy credentials, `skip_credentials_validation`, `skip_requesting_account_id`, `s3_use_path_style = true`). Expected resources: private S3 buckets for receipts and avatars, plus anything else we add later. Django talks to the same endpoint via boto3 / django-storages (`AWS_S3_ENDPOINT_URL`).
 - **Docker Compose** runs the full stack locally: `api` (Django ASGI: REST + Channels), `worker`(s) (RabbitMQ consumers incl. OCR), `celery-worker`, `celery-beat` (daily FX job), `postgres`, `redis`, `rabbitmq` (with management UI); `floci` added in the later phase.
 - **GitHub Actions**:
-  - On every PR: lint, test, build (backend: ruff/flake8 + pytest; mobile: eslint + tsc + vitest).
-  - On merge to `main`: build images, then (later phase) `terraform apply` against Floci and deploy.
+  - On every PR: lint, test, build (backend: `ruff check` + `ruff format --check` + pytest; mobile: eslint + `prettier --check` + tsc + vitest).
+  - On merge to `main`: start the Docker Compose stack, run the Playwright API smoke suite and end-to-end tests, build images, then (later phase) `terraform apply` against Floci and deploy.
 - Secrets live outside the repo (`.env` files git-ignored, GitHub secrets in CI). Provide `.env.example`.
 - Backend needs: health check endpoint, structured logging, Sentry error reporting (API, consumers, Celery and the app), OpenAPI docs, rate limiting on login and chat, CORS, safe migrations.
 
@@ -183,7 +158,7 @@ These rules are working if diffs have fewer unnecessary changes, fewer rewrites 
 **Idempotency & events**
 - Create calls (expenses, payments, settlements, chat messages) send an `Idempotency-Key` header; unique constraint on `(user, idempotency_key)`; a retry returns the first result.
 - Publish RabbitMQ events **after the transaction commits** (`transaction.on_commit`). Consumers are idempotent (skip already-processed messages); repeated failures go to the DLQ after a few retries.
-- Concurrency: `select_for_update` or a version column; conflicts return 409 and the app refetches.
+- Concurrency: lock the rows being changed with `select_for_update` inside the transaction (balances, payments, group currency changes). If the state has already changed when the lock is taken (e.g. a payment already confirmed), return 409 and the app refetches.
 
 **Offline = works, syncs when back online** (this replaces the guide's and the prototype's read-only offline rule)
 - Without a connection users can read everything (persisted TanStack Query cache) and keep using the everyday actions. They are saved on the phone and sent automatically when the connection returns:
@@ -211,7 +186,7 @@ These rules are working if diffs have fewer unnecessary changes, fewer rewrites 
 | Split | expense, member, share_cents | rows sum to amount_cents |
 | Payment | group, from_member, to_member, amount_cents, status, idempotency_key | pending / confirmed / rejected / cancelled |
 | Settlement | group, from_member, to_member, amount_cents, created_at, idempotency_key | created only on payment confirm; moves balances |
-| Receipt | user, image, status, parsed_json, expense | uploaded → parsed / failed; stored privately |
+| Receipt | user, image, status, parsed_json, expense | uploaded → parsed / failed; image stored privately and kept after parsing |
 | ChatMessage | room, sender, body (≤500), created_at, idempotency_key | unique (sender, idempotency_key) |
 | ChatReadMarker | user, room, last_read_at | drives unread counts |
 | FxRate | base, quote, rate, fetched_at | daily refresh |
@@ -288,13 +263,13 @@ Other seed groups: Lahore Weekend (PKR, owner you, members Omar, Ayesha), Flat 4
 - Every frame is JSON `{"type": "<frame>", "data": {...}, "seq": <n>}`. The client keeps the last `seq` for `GET /api/events?since=`.
 - RabbitMQ consumers (sync code) broadcast with `async_to_sync(channel_layer.group_send)(room, {...})`.
 - Client: one `useSocket` hook owns the connection, updates the connection state in Zustand (`live` / `offline` / `connecting`), reconnects with backoff, and routes frames to TanStack Query cache updates.
-- Frames: `expense_added`, `balance_updated`, `payment_requested`, `payment_confirmed`, `payment_rejected`, `invitation_received`, `member_joined`, `invitation_declined`, `group_updated`, `group_deleted`, `friend_request`, `friend_accepted`, `friend_declined`, `chat_message`, `typing` (expires after a few seconds), `receipt_parsed` (to uploader only), `profile_updated`.
+- Frames: `expense_added`, `balance_updated`, `payment_requested`, `payment_confirmed`, `payment_rejected`, `invitation_received`, `member_joined`, `invitation_declined`, `group_updated`, `group_deleted`, `friend_request`, `friend_accepted`, `friend_declined`, `chat_message`, `typing` (expires after 2 seconds), `receipt_parsed` (to uploader only), `profile_updated`.
 - On a frame the app updates the TanStack Query cache, shows a banner, highlights the row and counts the changed balance to its new value.
 - Phones with no socket get an **Expo push** (deep-links into the screen).
 
 **Flow recap — adding an expense**: optimistic row with "Pending sync" → `POST` with Idempotency-Key → one transaction writes Expense + Splits + Items + ledger → on commit publish `expense.created` → consumers recompute balances / push / ledger → `expense_added` + `balance_updated` to `group.<slug>` → every phone updates. Offline, the same POST waits in the queue and is sent on reconnect with the same key. If the server rejects it, the row stays marked `Couldn't sync` with Edit / Discard.
 
-**Receipt scan**: pick/take photo → upload `POST /api/receipts` (202) → `receipt.uploaded` → OCR worker extracts merchant, item lines, prices, sanity checks → `receipt.parsed` → `receipt_parsed` frame → items fill in one by one, total follows, description filled with merchant if empty. Nothing is saved until user presses Add expense (source = receipt scan). Photo stored privately with size/type checks, deleted after parsing unless kept.
+**Receipt scan**: pick/take photo → upload `POST /api/receipts` (202) → `receipt.uploaded` → OCR worker extracts merchant, item lines, prices, sanity checks → `receipt.parsed` → `receipt_parsed` frame → items fill in one by one, total follows, description filled with merchant if empty. Nothing is saved until user presses Add expense (source = receipt scan). Photo stored privately with size/type checks (Django private media for now, the private S3 receipts bucket from the Floci phase) and kept after parsing, linked to its `Receipt` row and, once saved, its expense.
 
 ## 8. Mobile app — screens & behaviour
 
@@ -416,7 +391,7 @@ Visual source of truth: `.docs/SplitLive-Design.html` (screens, tokens, rules). 
   - On wide screens content sits in a centred column (`w-full max-w-[560px] self-center`, sheets too); use `sm:`/`md:` variants only for that kind of change.
   - Safe areas via `react-native-safe-area-context` (notch, home bar, tab bar offset). Text scales with the phone's font size, so text rows use `min-h` not fixed `h`. Portrait only (app.json).
   - Check each screen on Expo web at 320, 375, 430 and 768 wide before calling it done.
-- **Every screen has all its states.** Each list, card and form ships with its empty, loading, error and offline versions in the markup (rule 8), not only the happy path:
+- **Every screen has all its states.** Each list, card and form ships with its empty, loading, error and offline versions, not only the happy path:
   - **Empty:** a short title + one line from section 10 (e.g. `No groups yet`), plus the next-step button where the prototype has one. Never a blank screen.
   - **Loading:** skeleton rows in `raised` shaped like the real content (no spinners on lists, no looping shimmer); small spinner only inside a pressed button, which stays disabled.
   - **Field errors:** the message under the field in `neg` 13px, the input gets a 2px `neg` ring instead of cobalt; status lines turn `neg` when invalid, `pos` when valid.
@@ -527,7 +502,7 @@ Use this wording in the app unless we decide otherwise. Dates and times use `en-
 
 **Connection behaviour**: on disconnect nothing is rolled back; a `pending` expense or `sending` message stays in the queue. Banner `You are offline` — `You can keep adding expenses and messages. They sync when you reconnect.` Tapping an online-only control → `You are offline` — `Reconnect to <action>. This needs a connection.` On reconnect: `Reconnecting…`, catch-up, replay the queue, then `Back online` — `3 changes synced · 2 updates while you were away` / `Everything is up to date`. If anything was refused: `1 change couldn't sync` — `Tap to see why.` (opens the item). Header while the queue has items: `Offline · 3 to sync`, then `Syncing` (warn) during replay.
 
-**Seed data for dev**: users (username → full name): abdur Abdur Rehman, hamza Hamza Raza, sara Sara Khan, bilal Bilal Ahmed, zainab Zainab Noor, omar Omar Farooq, ayesha Ayesha Siddiqui, daniyal Daniyal Shah, maria Maria Costa, tariq Tariq Mahmood. Demo login `abdur@example.com` / `demo1234`. Abdur's friends: hamza, sara, bilal, omar, ayesha (zainab is in Flat 4B but not his friend). Seed a few chat messages in Lisbon Trip, Lahore Weekend and with Hamza/Sara.
+**Seed data for dev**: users (username → full name): haq Abdul Haq, hamza Hamza Raza, sara Sara Khan, bilal Bilal Ahmed, zainab Zainab Noor, omar Omar Farooq, ayesha Ayesha Siddiqui, daniyal Daniyal Shah, maria Maria Costa, tariq Tariq Mahmood. Demo login `haq@example.com` / `demo1234`. Haq's friends: hamza, sara, bilal, omar, ayesha (zainab is in Flat 4B but not his friend). Seed a few chat messages in Lisbon Trip, Lahore Weekend and with Hamza/Sara.
 
 ## 11. Testing (must exist)
 
@@ -544,15 +519,25 @@ Use this wording in the app unless we decide otherwise. Dates and times use `en-
 - Idempotency: same POST twice with one key → one row; consumer gets same message twice → no change.
 - Client: offline → online-only controls disabled and no request sent; queued actions are stored, survive an app restart, replay in order on reconnect with their original Idempotency-Key, and a server rejection shows `Couldn't sync` instead of vanishing. Server: replaying the same create twice → one row; a replayed write after removal from the group → 403. Vitest for the split module (results must match the Python tests to the cent); 2–3 end-to-end flows later.
 
+**Which tool tests what**
+| Tool | Owns | Runs against |
+|---|---|---|
+| **pytest** | All detailed backend tests: models, `allocate`/`simplify`, permissions (403s), validation (400s), status codes, state machines, idempotency, consumers | Django's test database (fast, no Docker needed) |
+| **Vitest** | TypeScript logic with no UI: split module, amount parsers, Zustand stores, sync-queue helpers | Node |
+| **Playwright API smoke suite** | 5–10 quick checks that the running stack works end to end over HTTP: health, register + login, create group, add expense, get balances, idempotent retry returns the same row. No permission or validation edge cases (pytest owns those) | Running Docker Compose stack with seed data, via Playwright's `request` fixture |
+| **Playwright end to end** | User flows on Expo web: the real-time, offline and payment flows below | Running Docker Compose stack + Expo web |
+
+Never test the same rule in two tools. If a check fits pytest, it goes in pytest.
+
 **How the app is tested end to end**
-- **Playwright on Expo web.** `npx expo start --web` serves the app through react-native-web on `localhost:8081`, and Playwright drives it like any web app. Run against the real Docker Compose backend with the seed data.
-- Use several browser contexts in one test for the real-time flows. Examples: Abdur adds an expense and Hamza's screen shows it live; Abdur goes offline (`context.setOffline(true)`), adds expenses and chats, then comes back and they sync once with no duplicates; a payment requested by one user is confirmed by the other.
+- **Playwright on Expo web.** `pnpm expo start --web` serves the app through react-native-web on `localhost:8081`, and Playwright drives it like any web app. Run against the real Docker Compose backend with the seed data.
+- Use several browser contexts in one test for the real-time flows. Examples: Haq adds an expense and Hamza's screen shows it live; Haq goes offline (`context.setOffline(true)`), adds expenses and chats, then comes back and they sync once with no duplicates; a payment requested by one user is confirmed by the other.
 - Native modules missing on web get a small web fallback, chosen with a `.web.ts` file next to the native one. For example, the JWT store keeps tokens in memory on web instead of `expo-secure-store`. Keep fallbacks tiny and test-only in spirit; the phone is the real target.
 - **Native-only checks are manual, per sprint**, on a phone or emulator. The checklist: receipt camera and upload, push notifications and deep links, secure token storage across restarts, haptics, glass, gesture feel (sheets, swipe, rubber-banding), offline via airplane mode, and reduce motion / reduce transparency. Maestro can automate this later if needed.
 - Vitest covers logic only, and its split-module results must match the Python tests to the cent.
 
 
-## 12. Build order (from the guide's one-week plan)
+## 12. Build order
 
 1. Models, email + Google auth, core REST endpoints, Docker Compose.
 2. Split / settle / opening-balance / currency logic + tests; payment, invitation, friend-request state machines + permissions; Django Channels WebSockets incl. chat rooms.
@@ -569,7 +554,7 @@ The user posts on LinkedIn about building SplitLive, for an audience of develope
 **Flag worthy moments as they happen.** At the end of a reply, add a short `LinkedIn idea:` note (2–3 lines: the hook, why it lands with developers or founders, the proof we have) when something is worth a post, for example:
 - A real bug and its root cause (a race condition, a double charge stopped by an idempotency key, a cent lost in rounding).
 - A design decision with a trade-off (Channels instead of Socket.io, queue instead of calling the model in the request, offline sync with server re-validation, no RAG for a structured ledger).
-- A pattern applied to a real problem (largest-remainder `allocate`, greedy `simplify`, transactional outbox via `on_commit`, idempotent consumers, dead-letter queue, state machines, grounding check).
+- A pattern applied to a real problem (largest-remainder `allocate`, greedy `simplify`, publish after commit (`on_commit`), idempotent consumers, dead-letter queue, state machines, grounding check).
 - A concept the user just learned that clicked, a measurable result (test count, eval precision, latency, cost), or a feature finished end to end.
 Flag sparingly: only things with a clear lesson and real proof from this project. Never invent numbers, bugs or results.
 
